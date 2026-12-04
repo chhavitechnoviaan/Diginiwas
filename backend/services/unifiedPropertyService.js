@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { normalizePropertyImages } from "../utils/propertyImages.js";
 
 const COLLECTION_NAME = "newproperties";
 
@@ -49,25 +50,6 @@ const normalizePrice = (doc) => {
   if (doc?.price && typeof doc.price === "object") return Number(doc.price.amount || 0);
   if (doc?.rent && typeof doc.rent === "object") return Number(doc.rent.amount || 0);
   return Number(doc?.price || 0);
-};
-
-const normalizeImages = (doc) => {
-  const source = Array.isArray(doc?.images)
-    ? doc.images
-    : Array.isArray(doc?.media?.images)
-      ? doc.media.images
-      : [];
-
-  return source
-    .map((image) => {
-      if (typeof image === "string") return { url: image };
-      return {
-        ...image,
-        url: image?.url || image?.secure_url || "",
-        public_id: image?.public_id || image?.publicId || "",
-      };
-    })
-    .filter((image) => image.url);
 };
 
 export const normalizeUnifiedProperty = (doc = {}) => {
@@ -140,7 +122,7 @@ export const normalizeUnifiedProperty = (doc = {}) => {
     areaDetails: Array.isArray(doc.areaDetails) ? doc.areaDetails : [],
     availability: doc.availability || null,
     specifications: doc.specifications || {},
-    images: normalizeImages(doc),
+    images: normalizePropertyImages(doc),
     media: doc.media || { images: [], videos: [] },
     floorPlan: typeof doc.floorPlan === "string" ? doc.floorPlan : doc.floorPlan?.url || "",
     reraCertificate: typeof doc.reraCertificate === "string" ? doc.reraCertificate : doc.reraCertificate?.url || "",

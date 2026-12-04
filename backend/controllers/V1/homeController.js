@@ -1,3 +1,4 @@
+import { normalizePropertyImages, propertyImageUrl } from "../../utils/propertyImages.js";
 import HeroSection from "../../models/HeroSection.js";
 import NewProperty from "../../models/NewProperty.js";
 import Partner from "../../models/Partner.js";
@@ -128,7 +129,7 @@ const propertyCard = (p) => ({
   bedrooms: p.bedrooms,
   bathrooms: p.bathrooms,
   furnishing: p.furnishing,
-  images: p.images || [],
+  images: normalizePropertyImages(p),
   createdAt: p.createdAt,
   promotion: p.promotion || propertyPromotionInfo(p),
   distanceKm: p.distanceKm == null ? null : Number(p.distanceKm.toFixed(2)),
@@ -280,7 +281,7 @@ export const getNewListings = async (req, res) => {
 // export const getPopularLocations = async (req, res) => {
 //   try {
 //     const { location } = await resolveBuyerContext(req);
-//     const rows = await NewProperty.find(livePropertyFilter).select("city locality price images promotions createdAt").lean();
+//     const rows = await NewProperty.find(livePropertyFilter).select("city locality price images media.images promotions createdAt").lean();
 //     const map = new Map();
 //     for (const p of rows) {
 //       const key = `${String(p.city || "").toLowerCase()}|${String(p.locality || "").toLowerCase()}`;
@@ -312,7 +313,7 @@ export const getPopularLocations = async (req, res) => {
 
     const rows = await NewProperty.find(livePropertyFilter)
       .select(
-        "_id propertyId title city locality price images promotions createdAt"
+        "_id propertyId title city locality price images media.images promotions createdAt"
       )
       .lean();
 
@@ -330,7 +331,7 @@ export const getPopularLocations = async (req, res) => {
         locality: p.locality,
         propertyCount: 0,
         promotedCount: 0,
-        sampleImage: p.images?.[0]?.url || "",
+        sampleImage: propertyImageUrl(p),
         properties: [],
       };
 
@@ -343,8 +344,8 @@ export const getPopularLocations = async (req, res) => {
       }
 
       // first available property image
-      if (!item.sampleImage && p.images?.[0]?.url) {
-        item.sampleImage = p.images[0].url;
+      if (!item.sampleImage && propertyImageUrl(p)) {
+        item.sampleImage = propertyImageUrl(p);
       }
 
       // property details
@@ -354,7 +355,7 @@ export const getPopularLocations = async (req, res) => {
         propertyId: p.propertyId,
         title: p.title,
         price: p.price,
-        image: p.images?.[0]?.url || "",
+        image: propertyImageUrl(p),
       });
 
       map.set(key, item);
@@ -517,15 +518,15 @@ export const getHomeFeed = async (req, res) => {
       const locality = p.locality || p.location?.locality || "";
       if (!locality) continue;
       const key = `${normalizedCity(city)}|${normalizedCity(locality)}`;
-      const item = areaMap.get(key) || { city, locality, propertyCount: 0, image: p.images?.[0]?.url || "" };
+      const item = areaMap.get(key) || { city, locality, propertyCount: 0, image: propertyImageUrl(p) };
       item.propertyCount += 1;
-      if (!item.image) item.image = p.images?.[0]?.url || "";
+      if (!item.image) item.image = propertyImageUrl(p);
       areaMap.set(key, item);
     }
     const popularAreas = [...areaMap.values()].sort((a, b) => b.propertyCount - a.propertyCount).slice(0, 10);
     const heroImages = [hero?.heroImage1?.url, hero?.heroImage2?.url, hero?.heroImage3?.url].filter(Boolean);
     const propertyBanners = sponsored.slice(0, 5).map((p) => ({
-      type: "PROPERTY_PROMOTION", image: p.images?.[0]?.url || "", title: p.title,
+      type: "PROPERTY_PROMOTION", image: propertyImageUrl(p), title: p.title,
       propertyId: p.propertyId, promotion: p.promotion,
     }));
     return ok(res, {
