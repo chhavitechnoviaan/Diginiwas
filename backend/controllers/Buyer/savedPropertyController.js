@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import SavedProperty from "../../models/SavedProperty.js";
 import Buyer from "../../models/Buyer.js";
 import Property from "../../models/NewProperty.js";
+import { savedPropertyMediaAndNumbers } from "../../utils/savedPropertySnapshot.js";
 
 export const saveProperty = async (req, res) => {
   try {
@@ -66,16 +67,9 @@ export const saveProperty = async (req, res) => {
         projectName: property.projectName || "",
         city: property.city || "",
         locality: property.locality || "",
-        price: Number(property.price || 0),
-        image: property.images?.[0]?.url || "",
+        ...savedPropertyMediaAndNumbers(property),
         bedrooms: property.bedrooms || "",
         bathrooms: property.bathrooms || "",
-        propertySize: Number(
-          property.propertySize ||
-          property.carpetArea ||
-          property.superBuiltupArea ||
-          0
-        ),
         transactionType: property.transactionType || "",
         category: property.category || "",
       },
