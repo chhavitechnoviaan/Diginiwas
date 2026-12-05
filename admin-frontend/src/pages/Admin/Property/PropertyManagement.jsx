@@ -114,7 +114,6 @@
 // //   );
 // // }
 
-
 // // /* =========================================================
 // //    CUSTOM HOVER TOOLTIP
 // // ========================================================= */
@@ -965,7 +964,7 @@
 // //             </span>
 // //           </div>
 
-// //           {/* 
+// //           {/*
 // //             RESPONSIVE PROPERTY DIRECTORY
 // //             - No horizontal scrollbar
 // //             - Table always fits available screen width
@@ -3938,7 +3937,6 @@
 //   );
 // }
 
-
 // /* =========================================================
 //    CUSTOM HOVER TOOLTIP
 // ========================================================= */
@@ -4936,7 +4934,7 @@
 //             </span>
 //           </div>
 
-//           {/* 
+//           {/*
 //             RESPONSIVE PROPERTY DIRECTORY
 //             - No horizontal scrollbar
 //             - Table always fits available screen width
@@ -10369,8 +10367,6 @@
 //   );
 // }
 
-
-
 // // import { useEffect, useMemo, useState } from "react";
 // // import {
 // //   useNavigate,
@@ -10486,7 +10482,6 @@
 // //     </span>
 // //   );
 // // }
-
 
 // // /* =========================================================
 // //    CUSTOM HOVER TOOLTIP
@@ -11436,7 +11431,7 @@
 // //             </span>
 // //           </div>
 
-// //           {/* 
+// //           {/*
 // //             RESPONSIVE PROPERTY DIRECTORY
 // //             - No horizontal scrollbar
 // //             - Table always fits available screen width
@@ -14281,7 +14276,6 @@
 // //   );
 // // }
 
-
 // import { useEffect, useMemo, useState } from "react";
 // import {
 //   useNavigate,
@@ -14397,7 +14391,6 @@
 //     </span>
 //   );
 // }
-
 
 // /* =========================================================
 //    CUSTOM HOVER TOOLTIP
@@ -15249,7 +15242,7 @@
 //             </span>
 //           </div>
 
-//           {/* 
+//           {/*
 //             RESPONSIVE PROPERTY DIRECTORY
 //             - No horizontal scrollbar
 //             - Table always fits available screen width
@@ -18106,15 +18099,16 @@
 //   );
 // }
 
-import {AddToProject} from "./ProjectManagement";
+import { AddToProject } from "./ProjectManagement";
 import PropertyReviewsPanel from "./PropertyReviewsPanel";
-import { getAvailablePartnersApi, assignPartnerToPropertyApi, unassignPartnerFromPropertyApi } from "../../../Services/partnerService";
+import {
+  getAvailablePartnersApi,
+  assignPartnerToPropertyApi,
+  unassignPartnerFromPropertyApi,
+} from "../../../Services/partnerService";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   getAllPropertiesApi,
   getPropertyByIdApi,
@@ -18177,27 +18171,19 @@ const SCROLLBAR_HIDDEN =
 const formatCurrency = (value) =>
   `₹ ${Number(value || 0).toLocaleString("en-IN")}`;
 
-const formatStatus = (value) =>
-  String(value || "-").replaceAll("_", " ");
+const formatStatus = (value) => String(value || "-").replaceAll("_", " ");
 
 function StatusBadge({ status }) {
   const styles = {
     Draft: "bg-[#F4F7F8] text-[#536779] border-[#DCE5E9]",
     Submitted: "bg-[#EEF6FF] text-[#2E90FA] border-blue-200",
-    Assigned_To_Partner:
-      "bg-cyan-50 text-cyan-700 border-cyan-200",
-    Reviewing:
-      "bg-[#FFF5E8] text-[#D97706] border-amber-200",
-    Verified:
-      "bg-[#EAF9F4] text-[#15966F] border-[#35C99A]/30",
-    Live:
-      "bg-[#EAF9F4] text-[#15966F] border-green-200",
-    Rejected:
-      "bg-red-50 text-red-700 border-red-200",
-    Sold:
-      "bg-purple-50 text-purple-700 border-purple-200",
-    Rented:
-      "bg-indigo-50 text-indigo-700 border-indigo-200",
+    Assigned_To_Partner: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    Reviewing: "bg-[#FFF5E8] text-[#D97706] border-amber-200",
+    Verified: "bg-[#EAF9F4] text-[#15966F] border-[#35C99A]/30",
+    Live: "bg-[#EAF9F4] text-[#15966F] border-green-200",
+    Rejected: "bg-red-50 text-red-700 border-red-200",
+    Sold: "bg-purple-50 text-purple-700 border-purple-200",
+    Rented: "bg-indigo-50 text-indigo-700 border-indigo-200",
   };
 
   return (
@@ -18229,47 +18215,33 @@ function CreatorBadge({ role }) {
   );
 }
 
-
 /* =========================================================
    CUSTOM HOVER TOOLTIP
 ========================================================= */
 
-function HoverTooltip({
-  children,
-  text,
-  position = "top",
-  className = "",
-}) {
+function HoverTooltip({ children, text, position = "top", className = "" }) {
   if (!text) {
     return children;
   }
 
   const positions = {
-    top:
-      "bottom-full left-1/2 -translate-x-1/2 mb-2",
-    bottom:
-      "top-full left-1/2 -translate-x-1/2 mt-2",
-    left:
-      "right-full top-1/2 -translate-y-1/2 mr-2",
-    right:
-      "left-full top-1/2 -translate-y-1/2 ml-2",
+    top: "bottom-full left-1/2 -translate-x-1/2 mb-2",
+    bottom: "top-full left-1/2 -translate-x-1/2 mt-2",
+    left: "right-full top-1/2 -translate-y-1/2 mr-2",
+    right: "left-full top-1/2 -translate-y-1/2 ml-2",
   };
 
   const arrows = {
-    top:
-      "left-1/2 top-full -translate-x-1/2 border-x-[6px] border-x-transparent border-t-[6px] border-t-[#173247]",
+    top: "left-1/2 top-full -translate-x-1/2 border-x-[6px] border-x-transparent border-t-[6px] border-t-[#173247]",
     bottom:
       "left-1/2 bottom-full -translate-x-1/2 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#173247]",
-    left:
-      "left-full top-1/2 -translate-y-1/2 border-y-[6px] border-y-transparent border-l-[6px] border-l-[#173247]",
+    left: "left-full top-1/2 -translate-y-1/2 border-y-[6px] border-y-transparent border-l-[6px] border-l-[#173247]",
     right:
       "right-full top-1/2 -translate-y-1/2 border-y-[6px] border-y-transparent border-r-[6px] border-r-[#173247]",
   };
 
   return (
-    <div
-      className={`group/tooltip relative min-w-0 ${className}`}
-    >
+    <div className={`group/tooltip relative min-w-0 ${className}`}>
       {children}
 
       <div
@@ -18299,13 +18271,9 @@ function HoverTooltip({
           group-hover/tooltip:opacity-100
         `}
       >
-        <span className="block break-words">
-          {text}
-        </span>
+        <span className="block break-words">{text}</span>
 
-        <span
-          className={`absolute h-0 w-0 ${arrows[position]}`}
-        />
+        <span className={`absolute h-0 w-0 ${arrows[position]}`} />
       </div>
     </div>
   );
@@ -18376,13 +18344,10 @@ function AIAssistant({ open, onClose }) {
         </button>
 
         <div className="flex items-start gap-2.5 rounded-xl bg-[#F8FAFB] px-3 py-3">
-          <FiInfo
-            size={14}
-            className="mt-0.5 shrink-0 text-[#91A2AC]"
-          />
+          <FiInfo size={14} className="mt-0.5 shrink-0 text-[#91A2AC]" />
           <p className="text-[10px] leading-4 text-[#7D8C9C]">
-            DIGINIWAS AI can help optimize descriptions, pricing,
-            positioning and lead capture.
+            DIGINIWAS AI can help optimize descriptions, pricing, positioning
+            and lead capture.
           </p>
         </div>
       </div>
@@ -18401,18 +18366,23 @@ export default function PropertyManagement() {
   const [openActionMenuId, setOpenActionMenuId] = useState(null);
   useEffect(() => {
     const onOutsideClick = (event) => {
-      if (!event.target.closest("[data-property-actions]")) setOpenActionMenuId(null);
+      if (!event.target.closest("[data-property-actions]"))
+        setOpenActionMenuId(null);
     };
-    const onEscape = (event) => { if (event.key === "Escape") setOpenActionMenuId(null); };
+    const onEscape = (event) => {
+      if (event.key === "Escape") setOpenActionMenuId(null);
+    };
     document.addEventListener("pointerdown", onOutsideClick);
     document.addEventListener("keydown", onEscape);
-    return () => { document.removeEventListener("pointerdown", onOutsideClick); document.removeEventListener("keydown", onEscape); };
+    return () => {
+      document.removeEventListener("pointerdown", onOutsideClick);
+      document.removeEventListener("keydown", onEscape);
+    };
   }, []);
 
-
   const [properties, setProperties] = useState([]);
-  const [projectSelection,setProjectSelection]=useState([]);
-  const [projectModal,setProjectModal]=useState(false);
+  const [projectSelection, setProjectSelection] = useState([]);
+  const [projectModal, setProjectModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -18558,13 +18528,13 @@ export default function PropertyManagement() {
                     .toLowerCase() === "draft" &&
                   String(item?.addedBy?.role || "")
                     .trim()
-                    .toLowerCase() === "admin"
+                    .toLowerCase() === "admin",
               )
             : apiProperties.filter(
                 (item) =>
                   String(item?.status || "")
                     .trim()
-                    .toLowerCase() !== "draft"
+                    .toLowerCase() !== "draft",
               );
 
         setProperties(visibleProperties);
@@ -18583,28 +18553,28 @@ export default function PropertyManagement() {
           (item) =>
             String(item?.status || "")
               .trim()
-              .toLowerCase() !== "draft"
+              .toLowerCase() !== "draft",
         );
 
         const adminCount = nonDraftProperties.filter(
           (item) =>
             String(item?.addedBy?.role || "")
               .trim()
-              .toLowerCase() === "admin"
+              .toLowerCase() === "admin",
         ).length;
 
         const partnerCount = nonDraftProperties.filter(
           (item) =>
             String(item?.addedBy?.role || "")
               .trim()
-              .toLowerCase() === "partner"
+              .toLowerCase() === "partner",
         ).length;
 
         const sellerCount = nonDraftProperties.filter(
           (item) =>
             String(item?.addedBy?.role || "")
               .trim()
-              .toLowerCase() === "seller"
+              .toLowerCase() === "seller",
         ).length;
 
         const draftAdminCount = allProperties.filter(
@@ -18614,7 +18584,7 @@ export default function PropertyManagement() {
               .toLowerCase() === "draft" &&
             String(item?.addedBy?.role || "")
               .trim()
-              .toLowerCase() === "admin"
+              .toLowerCase() === "admin",
         ).length;
 
         setCounts({
@@ -18635,10 +18605,7 @@ export default function PropertyManagement() {
         });
       }
     } catch (error) {
-      console.error(
-        "GET PROPERTIES ERROR:",
-        error?.response?.data || error
-      );
+      console.error("GET PROPERTIES ERROR:", error?.response?.data || error);
       setProperties([]);
     } finally {
       setLoading(false);
@@ -18651,12 +18618,7 @@ export default function PropertyManagement() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [
-    selectedRole,
-    selectedStatus,
-    selectedCity,
-    search,
-  ]);
+  }, [selectedRole, selectedStatus, selectedCity, search]);
 
   // =========================================================
   // SORT
@@ -18664,10 +18626,7 @@ export default function PropertyManagement() {
 
   const getLatestDate = (item) => {
     const dateValue =
-      item?.createdAt ||
-      item?.updatedAt ||
-      item?.createdDate ||
-      item?.date;
+      item?.createdAt || item?.updatedAt || item?.createdDate || item?.date;
 
     const time = dateValue ? new Date(dateValue).getTime() : 0;
     return Number.isNaN(time) ? 0 : time;
@@ -18675,11 +18634,8 @@ export default function PropertyManagement() {
 
   // Latest properties first
   const sortedProperties = useMemo(
-    () =>
-      [...properties].sort(
-        (a, b) => getLatestDate(b) - getLatestDate(a)
-      ),
-    [properties]
+    () => [...properties].sort((a, b) => getLatestDate(b) - getLatestDate(a)),
+    [properties],
   );
 
   // =========================================================
@@ -18687,35 +18643,25 @@ export default function PropertyManagement() {
   // =========================================================
   const totalPages = Math.max(
     1,
-    Math.ceil(sortedProperties.length / ITEMS_PER_PAGE)
+    Math.ceil(sortedProperties.length / ITEMS_PER_PAGE),
   );
 
-  const startIndex =
-    (currentPage - 1) * ITEMS_PER_PAGE;
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 
   const endIndex = Math.min(
     startIndex + ITEMS_PER_PAGE,
-    sortedProperties.length
+    sortedProperties.length,
   );
 
   const paginatedProperties = useMemo(
-    () =>
-      sortedProperties.slice(
-        startIndex,
-        startIndex + ITEMS_PER_PAGE
-      ),
-    [sortedProperties, startIndex]
+    () => sortedProperties.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+    [sortedProperties, startIndex],
   );
 
   // Reset to page 1 whenever the selected tab/filter/search changes.
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    selectedRole,
-    selectedStatus,
-    selectedCity,
-    search,
-  ]);
+  }, [selectedRole, selectedStatus, selectedCity, search]);
 
   // Keep the current page valid after delete/filter/API updates.
   useEffect(() => {
@@ -18728,14 +18674,10 @@ export default function PropertyManagement() {
     () => [
       "All",
       ...Array.from(
-        new Set(
-          properties
-            .map((item) => item?.city)
-            .filter(Boolean)
-        )
+        new Set(properties.map((item) => item?.city).filter(Boolean)),
       ).sort(),
     ],
-    [properties]
+    [properties],
   );
 
   const roleTabs = [
@@ -18748,16 +18690,10 @@ export default function PropertyManagement() {
 
   const filteredSummary = useMemo(() => {
     return {
-      verified: properties.filter(
-        (p) => p.status === "Verified"
-      ).length,
-      live: properties.filter(
-        (p) => p.status === "Live"
-      ).length,
+      verified: properties.filter((p) => p.status === "Verified").length,
+      live: properties.filter((p) => p.status === "Live").length,
       reviewing: properties.filter(
-        (p) =>
-          p.status === "Reviewing" ||
-          p.status === "Assigned_To_Partner"
+        (p) => p.status === "Reviewing" || p.status === "Assigned_To_Partner",
       ).length,
     };
   }, [properties]);
@@ -18767,9 +18703,7 @@ export default function PropertyManagement() {
   ========================================================= */
 
   const handleDeleteProperty = async (id) => {
-    const property = properties.find(
-      (item) => item?._id === id
-    );
+    const property = properties.find((item) => item?._id === id);
 
     const result = await Swal.fire({
       icon: "warning",
@@ -18780,11 +18714,7 @@ export default function PropertyManagement() {
           <strong style="color:#1F3C50">
             ${property?.title || "this property"}
           </strong>
-          ${
-            property?.propertyId
-              ? `(${property.propertyId})`
-              : ""
-          }?
+          ${property?.propertyId ? `(${property.propertyId})` : ""}?
           <br/>
           <span style="color:#dc2626;font-weight:600">
             This action cannot be undone.
@@ -18802,16 +18732,13 @@ export default function PropertyManagement() {
     if (!result.isConfirmed) return;
 
     try {
-      const response =
-        await deletePropertyApi(id);
+      const response = await deletePropertyApi(id);
 
       if (response?.success) {
         await Swal.fire({
           icon: "success",
           title: "Property Deleted",
-          text:
-            response?.message ||
-            "Property deleted successfully.",
+          text: response?.message || "Property deleted successfully.",
           confirmButtonColor: DARK,
         });
 
@@ -18821,9 +18748,7 @@ export default function PropertyManagement() {
       await Swal.fire({
         icon: "error",
         title: "Delete Failed",
-        text:
-          error?.response?.data?.message ||
-          "Unable to delete property.",
+        text: error?.response?.data?.message || "Unable to delete property.",
         confirmButtonColor: DARK,
       });
     }
@@ -18832,7 +18757,9 @@ export default function PropertyManagement() {
   const handleAssignPartner = async (property) => {
     if (!property?._id || property?.assignedPartner?.partnerId) return;
     try {
-      const response = await getAvailablePartnersApi({ city: property.city || property.location?.city || "" });
+      const response = await getAvailablePartnersApi({
+        city: property.city || property.location?.city || "",
+      });
       let partners = Array.isArray(response?.data) ? response.data : [];
       if (!partners.length) {
         const fallback = await getAvailablePartnersApi();
@@ -18840,7 +18767,12 @@ export default function PropertyManagement() {
       }
       partners = partners.filter((partner) => partner?._id);
       if (!partners.length) {
-        await Swal.fire({ icon: "info", title: "No Partners Available", text: "No eligible partners were returned.", confirmButtonColor: DARK });
+        await Swal.fire({
+          icon: "info",
+          title: "No Partners Available",
+          text: "No eligible partners were returned.",
+          confirmButtonColor: DARK,
+        });
         return;
       }
 
@@ -18856,10 +18788,24 @@ export default function PropertyManagement() {
           const search = popup.querySelector("#partner-search");
           const picker = popup.querySelector("#partner-picker");
           const count = popup.querySelector("#partner-count");
-          popup.querySelector("#assign-property-name").textContent = property.title || property.propertyId || "Property";
+          popup.querySelector("#assign-property-name").textContent =
+            property.title || property.propertyId || "Property";
           const render = () => {
             const query = search.value.trim().toLowerCase();
-            const filtered = partners.filter((partner) => [partner.name, partner.partnerId, partner.phone, partner.email, partner.city, partner.location?.city].some((v) => String(v || "").toLowerCase().includes(query)));
+            const filtered = partners.filter((partner) =>
+              [
+                partner.name,
+                partner.partnerId,
+                partner.phone,
+                partner.email,
+                partner.city,
+                partner.location?.city,
+              ].some((v) =>
+                String(v || "")
+                  .toLowerCase()
+                  .includes(query),
+              ),
+            );
             const selected = picker.value;
             picker.replaceChildren();
             for (const partner of filtered) {
@@ -18868,7 +18814,8 @@ export default function PropertyManagement() {
               option.textContent = `${partner.name || "Partner"} (${partner.partnerId || "No ID"})${partner.location?.city ? ` — ${partner.location.city}` : ""}`;
               picker.appendChild(option);
             }
-            if (filtered.some((p) => String(p._id) === selected)) picker.value = selected;
+            if (filtered.some((p) => String(p._id) === selected))
+              picker.value = selected;
             else picker.selectedIndex = -1;
             count.textContent = `${filtered.length} of ${partners.length} eligible partners`;
           };
@@ -18877,36 +18824,73 @@ export default function PropertyManagement() {
           search.focus();
         },
         preConfirm: () => {
-          const selectedId = Swal.getPopup()?.querySelector("#partner-picker")?.value;
-          if (!selectedId) { Swal.showValidationMessage("Please select an eligible partner."); return false; }
+          const selectedId =
+            Swal.getPopup()?.querySelector("#partner-picker")?.value;
+          if (!selectedId) {
+            Swal.showValidationMessage("Please select an eligible partner.");
+            return false;
+          }
           return selectedId;
         },
       });
       if (!result.isConfirmed) return;
-      const responseAssign = await assignPartnerToPropertyApi(property._id, { partnerId: result.value, assignedBy: { name: "Admin", role: "Admin" } });
-      if (!responseAssign?.success) throw new Error(responseAssign?.message || "Unable to assign partner.");
-      await Swal.fire({ icon: "success", title: "Partner Assigned", confirmButtonColor: DARK });
+      const responseAssign = await assignPartnerToPropertyApi(property._id, {
+        partnerId: result.value,
+        assignedBy: { name: "Admin", role: "Admin" },
+      });
+      if (!responseAssign?.success)
+        throw new Error(responseAssign?.message || "Unable to assign partner.");
+      await Swal.fire({
+        icon: "success",
+        title: "Partner Assigned",
+        confirmButtonColor: DARK,
+      });
       await getProperties();
     } catch (error) {
-      await Swal.fire({ icon: "error", title: "Assignment Failed", text: error?.response?.data?.message || error.message || "Unable to assign partner.", confirmButtonColor: DARK });
+      await Swal.fire({
+        icon: "error",
+        title: "Assignment Failed",
+        text:
+          error?.response?.data?.message ||
+          error.message ||
+          "Unable to assign partner.",
+        confirmButtonColor: DARK,
+      });
     }
   };
 
   const handleUnassignPartner = async (property) => {
     if (!property?._id || !property?.assignedPartner?.partnerId) return;
     const confirmed = await Swal.fire({
-      icon: "warning", title: "Unassign Partner?",
+      icon: "warning",
+      title: "Unassign Partner?",
       text: `Remove ${property.assignedPartner.name || "the assigned partner"} from ${property.title || "this property"}? The property's Live status will remain unchanged.`,
-      showCancelButton: true, confirmButtonText: "Yes, Unassign", cancelButtonText: "Cancel", confirmButtonColor: "#dc2626",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Unassign",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626",
     });
     if (!confirmed.isConfirmed) return;
     try {
       const response = await unassignPartnerFromPropertyApi(property._id);
-      if (!response?.success) throw new Error(response?.message || "Unable to unassign partner.");
-      await Swal.fire({ icon: "success", title: "Partner Unassigned", confirmButtonColor: DARK });
+      if (!response?.success)
+        throw new Error(response?.message || "Unable to unassign partner.");
+      await Swal.fire({
+        icon: "success",
+        title: "Partner Unassigned",
+        confirmButtonColor: DARK,
+      });
       await getProperties();
     } catch (error) {
-      await Swal.fire({ icon: "error", title: "Unassignment Failed", text: error?.response?.data?.message || error.message || "Unable to unassign partner.", confirmButtonColor: DARK });
+      await Swal.fire({
+        icon: "error",
+        title: "Unassignment Failed",
+        text:
+          error?.response?.data?.message ||
+          error.message ||
+          "Unable to unassign partner.",
+        confirmButtonColor: DARK,
+      });
     }
   };
 
@@ -18931,11 +18915,7 @@ export default function PropertyManagement() {
           <strong style="color:#1F3C50">
             ${property?.title || "this property"}
           </strong>
-          ${
-            property?.propertyId
-              ? `(${property.propertyId})`
-              : ""
-          }?
+          ${property?.propertyId ? `(${property.propertyId})` : ""}?
           <br/>
           Status will be changed to
           <strong style="color:#25B98B">Verified</strong>.
@@ -18952,23 +18932,16 @@ export default function PropertyManagement() {
     if (!result.isConfirmed) return;
 
     try {
-      const response =
-        await updatePropertyStatusApi(
-          property._id,
-          {
-            status: "Verified",
-            notes:
-              "Property verified by admin from Property Management.",
-          }
-        );
+      const response = await updatePropertyStatusApi(property._id, {
+        status: "Verified",
+        notes: "Property verified by admin from Property Management.",
+      });
 
       if (response?.success) {
         await Swal.fire({
           icon: "success",
           title: "Property Verified",
-          text:
-            response?.message ||
-            "Property verified successfully.",
+          text: response?.message || "Property verified successfully.",
           confirmButtonColor: "#25B98B",
         });
 
@@ -18978,9 +18951,7 @@ export default function PropertyManagement() {
       await Swal.fire({
         icon: "error",
         title: "Verification Failed",
-        text:
-          error?.response?.data?.message ||
-          "Unable to verify property.",
+        text: error?.response?.data?.message || "Unable to verify property.",
         confirmButtonColor: DARK,
       });
     }
@@ -18988,14 +18959,9 @@ export default function PropertyManagement() {
 
   const handleOpenPreview = async (property) => {
     try {
-      const response =
-        await getPropertyByIdApi(
-          property._id
-        );
+      const response = await getPropertyByIdApi(property._id);
 
-      setSelectedProperty(
-        response?.data || property
-      );
+      setSelectedProperty(response?.data || property);
     } catch (error) {
       setSelectedProperty(property);
     }
@@ -19005,14 +18971,9 @@ export default function PropertyManagement() {
 
   const handleOpenEdit = async (property) => {
     try {
-      const response =
-        await getPropertyByIdApi(
-          property._id
-        );
+      const response = await getPropertyByIdApi(property._id);
 
-      setEditingProperty(
-        response?.data || property
-      );
+      setEditingProperty(response?.data || property);
     } catch (error) {
       setEditingProperty(property);
     }
@@ -19039,8 +19000,24 @@ export default function PropertyManagement() {
 
   return (
     <div className="min-h-screen font-sans text-[#173247]">
-<button disabled={!projectSelection.length} className="bg-[#1F3C50] text-white rounded p-2 mb-2 disabled:opacity-50" onClick={()=>setProjectModal(true)}>Add to Project ({projectSelection.length})</button>
-{projectModal&&<AddToProject ids={projectSelection} onClose={()=>setProjectModal(false)} onDone={()=>{setProjectModal(false);setProjectSelection([]);Swal.fire("Success","Properties added to project","success");}}/>}
+      {/* <button
+        disabled={!projectSelection.length}
+        className="bg-[#1F3C50] text-white rounded p-2 mb-2 disabled:opacity-50"
+        onClick={() => setProjectModal(true)}
+      >
+        Add to Project ({projectSelection.length})
+      </button>
+      {projectModal && (
+        <AddToProject
+          ids={projectSelection}
+          onClose={() => setProjectModal(false)}
+          onDone={() => {
+            setProjectModal(false);
+            setProjectSelection([]);
+            Swal.fire("Success", "Properties added to project", "success");
+          }}
+        />
+      )} */}
       <div className="mx-auto w-full max-w-[1500px] px-1 py-2 sm:px-1 lg:px-1">
         {/* ================= DIGINIWAS HEADER ================= */}
         <section className="relative mb-3 overflow-hidden rounded-[20px] bg-[#1F3C50] px-5 py-5 shadow-sm md:px-7">
@@ -19063,7 +19040,8 @@ export default function PropertyManagement() {
                 </h1>
 
                 <p className="mt-1 text-xs text-[#C3D0D8]">
-                  Manage, verify and maintain properties added by Admin, Partner and Seller
+                  Manage, verify and maintain properties added by Admin, Partner
+                  and Seller
                 </p>
               </div>
             </div>
@@ -19113,7 +19091,11 @@ export default function PropertyManagement() {
               >
                 <FiFilter size={13} />
                 Filters
-                {filterOpen ? <FiChevronUp size={12} /> : <FiChevronDown size={12} />}
+                {filterOpen ? (
+                  <FiChevronUp size={12} />
+                ) : (
+                  <FiChevronDown size={12} />
+                )}
               </button>
 
               <button
@@ -19162,41 +19144,38 @@ export default function PropertyManagement() {
           <div
             className={`flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${SCROLLBAR_HIDDEN}`}
           >
-            {roleTabs.map(
-              ({ label, count, icon: Icon }) => {
-                const active =
-                  selectedRole === label;
+            {roleTabs.map(({ label, count, icon: Icon }) => {
+              const active = selectedRole === label;
 
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => {
-                      setSelectedRole(label);
-                      if (label === "Draft") setSelectedStatus("All");
-                    }}
-                    className={`flex min-w-max items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    setSelectedRole(label);
+                    if (label === "Draft") setSelectedStatus("All");
+                  }}
+                  className={`flex min-w-max items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                    active
+                      ? "bg-[#1F3C50] text-white shadow-sm"
+                      : "bg-[#F2F6F7] text-[#667B88] hover:bg-[#EAF9F4] hover:text-[#15966F]"
+                  }`}
+                >
+                  <Icon size={13} />
+                  {label}
+
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] ${
                       active
-                        ? "bg-[#1F3C50] text-white shadow-sm"
-                        : "bg-[#F2F6F7] text-[#667B88] hover:bg-[#EAF9F4] hover:text-[#15966F]"
+                        ? "bg-white/15 text-white"
+                        : "bg-[#F1F5F6] text-[#7D8C9C]"
                     }`}
                   >
-                    <Icon size={13} />
-                    {label}
-
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] ${
-                        active
-                          ? "bg-white/15 text-white"
-                          : "bg-[#F1F5F6] text-[#7D8C9C]"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              }
-            )}
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -19212,9 +19191,7 @@ export default function PropertyManagement() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) =>
-                  setSearch(e.target.value)
-                }
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by property ID, title, city, locality or creator..."
                 className="h-10 w-full rounded-xl border border-[#DCE5E9] bg-white pl-9 pr-4 text-xs font-medium text-[#173247] outline-none transition placeholder:text-[#9DABB3] focus:border-[#35C99A] focus:ring-2 focus:ring-[#35C99A]/10"
               />
@@ -19224,48 +19201,26 @@ export default function PropertyManagement() {
               <div className="flex flex-col gap-2 sm:flex-row">
                 <select
                   value={selectedStatus}
-                  onChange={(e) =>
-                    setSelectedStatus(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => setSelectedStatus(e.target.value)}
                   className="h-10 min-w-[180px] rounded-xl border border-[#DCE5E9] bg-white px-3 text-xs font-semibold text-[#526A78] outline-none focus:border-[#35C99A]"
                 >
-                  {statusOptions.map(
-                    (item) => (
-                      <option
-                        key={item}
-                        value={item}
-                      >
-                        {item === "All"
-                          ? "All Status"
-                          : formatStatus(item)}
-                      </option>
-                    )
-                  )}
+                  {statusOptions.map((item) => (
+                    <option key={item} value={item}>
+                      {item === "All" ? "All Status" : formatStatus(item)}
+                    </option>
+                  ))}
                 </select>
 
                 <select
                   value={selectedCity}
-                  onChange={(e) =>
-                    setSelectedCity(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => setSelectedCity(e.target.value)}
                   className="h-10 min-w-[165px] rounded-xl border border-[#DCE5E9] bg-white px-3 text-xs font-semibold text-[#526A78] outline-none focus:border-[#35C99A]"
                 >
-                  {cityOptions.map(
-                    (item) => (
-                      <option
-                        key={item}
-                        value={item}
-                      >
-                        {item === "All"
-                          ? "All Cities"
-                          : item}
-                      </option>
-                    )
-                  )}
+                  {cityOptions.map((item) => (
+                    <option key={item} value={item}>
+                      {item === "All" ? "All Cities" : item}
+                    </option>
+                  ))}
                 </select>
 
                 <button
@@ -19287,21 +19242,15 @@ export default function PropertyManagement() {
           </span>
 
           <FilterChip>
-            {selectedRole === "All"
-              ? "All Creators"
-              : `${selectedRole} Added`}
+            {selectedRole === "All" ? "All Creators" : `${selectedRole} Added`}
           </FilterChip>
 
           {selectedStatus !== "All" && (
-            <FilterChip tone="amber">
-              {formatStatus(selectedStatus)}
-            </FilterChip>
+            <FilterChip tone="amber">{formatStatus(selectedStatus)}</FilterChip>
           )}
 
           {selectedCity !== "All" && (
-            <FilterChip tone="blue">
-              {selectedCity}
-            </FilterChip>
+            <FilterChip tone="blue">{selectedCity}</FilterChip>
           )}
         </div>
 
@@ -19344,7 +19293,50 @@ export default function PropertyManagement() {
               <thead>
                 <tr className="bg-[#1F3C50] text-white">
                   <th className="px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:px-3 sm:text-[10px]">
-                    <input aria-label="Select all visible properties" type="checkbox" className="mr-2" checked={paginatedProperties.some(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified') && paginatedProperties.filter(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified').every(p=>projectSelection.includes(p._id))} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,...paginatedProperties.filter(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified').map(p=>p._id)])]:old.filter(id=>!paginatedProperties.some(p=>p._id===id)))}/>Property
+                    <input
+                      aria-label="Select all visible properties"
+                      type="checkbox"
+                      className="mr-2"
+                      checked={
+                        paginatedProperties.some(
+                          (p) =>
+                            p.status === "Live" &&
+                            p.propertyVerificationStatus === "Verified",
+                        ) &&
+                        paginatedProperties
+                          .filter(
+                            (p) =>
+                              p.status === "Live" &&
+                              p.propertyVerificationStatus === "Verified",
+                          )
+                          .every((p) => projectSelection.includes(p._id))
+                      }
+                      onChange={(e) =>
+                        setProjectSelection((old) =>
+                          e.target.checked
+                            ? [
+                                ...new Set([
+                                  ...old,
+                                  ...paginatedProperties
+                                    .filter(
+                                      (p) =>
+                                        p.status === "Live" &&
+                                        p.propertyVerificationStatus ===
+                                          "Verified",
+                                    )
+                                    .map((p) => p._id),
+                                ]),
+                              ]
+                            : old.filter(
+                                (id) =>
+                                  !paginatedProperties.some(
+                                    (p) => p._id === id,
+                                  ),
+                              ),
+                        )
+                      }
+                    />
+                    Property
                   </th>
 
                   <th className="hidden px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:table-cell sm:px-3 sm:text-[10px]">
@@ -19379,97 +19371,98 @@ export default function PropertyManagement() {
                 ) : properties.length === 0 ? (
                   <TableEmpty />
                 ) : (
-                  paginatedProperties.map(
-                    (property, index) => {
-                      const creator =
-                        property?.addedBy || {};
+                  paginatedProperties.map((property, index) => {
+                    const creator = property?.addedBy || {};
 
-                      const assignedPartner =
-                        property?.assignedPartner ||
-                        {};
+                    const assignedPartner = property?.assignedPartner || {};
 
-                      // `newproperties/all` may expose media images as
-                      // `media.images` while top-level `images` is empty.
-                      // The service normalizes this, but keep a defensive
-                      // fallback here for older API responses as well.
-                      const propertyImages =
-                        Array.isArray(property?.images) && property.images.length > 0
-                          ? property.images
-                          : Array.isArray(property?.media?.images)
-                            ? property.media.images
-                            : [];
+                    // `newproperties/all` may expose media images as
+                    // `media.images` while top-level `images` is empty.
+                    // The service normalizes this, but keep a defensive
+                    // fallback here for older API responses as well.
+                    const propertyImages =
+                      Array.isArray(property?.images) &&
+                      property.images.length > 0
+                        ? property.images
+                        : Array.isArray(property?.media?.images)
+                          ? property.media.images
+                          : [];
 
-                      const orderedImages = [...propertyImages].sort(
-                        (a, b) =>
-                          Number(Boolean(b?.isCover)) -
-                          Number(Boolean(a?.isCover))
-                      );
+                    const orderedImages = [...propertyImages].sort(
+                      (a, b) =>
+                        Number(Boolean(b?.isCover)) -
+                        Number(Boolean(a?.isCover)),
+                    );
 
-                      const imageUrl =
-                        typeof orderedImages?.[0] === "string"
-                          ? orderedImages[0]
-                          : orderedImages?.[0]?.url ||
-                            "https://via.placeholder.com/120";
+                    const imageUrl =
+                      typeof orderedImages?.[0] === "string"
+                        ? orderedImages[0]
+                        : orderedImages?.[0]?.url ||
+                          "https://via.placeholder.com/120";
 
-                      return (
-                        <tr
-                          key={
-                            property._id ||
-                            property.id
-                          }
-                          className={`transition hover:bg-[#f8fbfa] ${
-                            index !==
-                            paginatedProperties.length - 1
-                              ? "border-b border-[#E7EDF0]"
-                              : ""
-                          }`}
-                        >
-                          <td className="px-2 py-3 sm:px-3 sm:py-3.5">
-                            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-<input aria-label="Select property" type="checkbox" disabled={property.status!=='Live'||property.propertyVerificationStatus!=='Verified'} checked={projectSelection.includes(property._id)} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,property._id])]:old.filter(id=>id!==property._id))}/>
-                              <img
-                                src={imageUrl}
-                                alt={
-                                  property.title ||
-                                  "Property"
-                                }
-                                onError={(event) => {
-                                  event.currentTarget.onerror = null;
-                                  event.currentTarget.src =
-                                    "https://via.placeholder.com/120?text=Property";
-                                }}
-                                className="hidden h-10 w-10 shrink-0 rounded-xl border border-[#E7EDF0] bg-[#F1F5F6] object-cover sm:block lg:h-11 lg:w-11"
-                              />
+                    return (
+                      <tr
+                        key={property._id || property.id}
+                        className={`transition hover:bg-[#f8fbfa] ${
+                          index !== paginatedProperties.length - 1
+                            ? "border-b border-[#E7EDF0]"
+                            : ""
+                        }`}
+                      >
+                        <td className="px-2 py-3 sm:px-3 sm:py-3.5">
+                          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                            <input
+                              aria-label="Select property"
+                              type="checkbox"
+                              disabled={
+                                property.status !== "Live" ||
+                                property.propertyVerificationStatus !==
+                                  "Verified"
+                              }
+                              checked={projectSelection.includes(property._id)}
+                              onChange={(e) =>
+                                setProjectSelection((old) =>
+                                  e.target.checked
+                                    ? [...new Set([...old, property._id])]
+                                    : old.filter((id) => id !== property._id),
+                                )
+                              }
+                            />
+                            <img
+                              src={imageUrl}
+                              alt={property.title || "Property"}
+                              onError={(event) => {
+                                event.currentTarget.onerror = null;
+                                event.currentTarget.src =
+                                  "https://via.placeholder.com/120?text=Property";
+                              }}
+                              className="hidden h-10 w-10 shrink-0 rounded-xl border border-[#E7EDF0] bg-[#F1F5F6] object-cover sm:block lg:h-11 lg:w-11"
+                            />
 
-                              <div className="min-w-0 flex-1">
-                                <HoverTooltip
-                                  text={property.title || "-"}
-                                  position="top"
-                                  className="w-full"
-                                >
-                                  <p className="w-full cursor-help truncate text-[10px] font-extrabold text-[#173247] sm:text-[11px]">
-                                    {property.title ||
-                                      "-"}
-                                  </p>
-                                </HoverTooltip>
-
-                                <p className="mt-0.5 truncate text-[10px] font-bold text-[#25B98B] sm:mt-1 sm:text-[10px]">
-                                  {property.propertyId ||
-                                    "-"}
+                            <div className="min-w-0 flex-1">
+                              <HoverTooltip
+                                text={property.title || "-"}
+                                position="top"
+                                className="w-full"
+                              >
+                                <p className="w-full cursor-help truncate text-[10px] font-extrabold text-[#173247] sm:text-[11px]">
+                                  {property.title || "-"}
                                 </p>
+                              </HoverTooltip>
 
-                                <p className="mt-0.5 hidden truncate text-[10px] text-[#91A2AC] sm:block sm:text-[10px]">
-                                  {property.buildingType ||
-                                    "-"}{" "}
-                                  •{" "}
-                                  {property.transactionType ||
-                                    "-"}
-                                </p>
-                              </div>
+                              <p className="mt-0.5 truncate text-[10px] font-bold text-[#25B98B] sm:mt-1 sm:text-[10px]">
+                                {property.propertyId || "-"}
+                              </p>
+
+                              <p className="mt-0.5 hidden truncate text-[10px] text-[#91A2AC] sm:block sm:text-[10px]">
+                                {property.buildingType || "-"} •{" "}
+                                {property.transactionType || "-"}
+                              </p>
                             </div>
-                          </td>
+                          </div>
+                        </td>
 
-                          {/* <td className="hidden px-2 py-3 sm:table-cell sm:px-3 sm:py-3.5">
+                        {/* <td className="hidden px-2 py-3 sm:table-cell sm:px-3 sm:py-3.5">
                             <HoverTooltip
                               text={creator?.name || "-"}
                               position="top"
@@ -19494,93 +19487,83 @@ export default function PropertyManagement() {
                               </p>
                             )}
                           </td> */}
-<td className="hidden px-2 py-3 sm:table-cell sm:px-3 sm:py-3.5">
-  {creator?.role?.toLowerCase() === "admin" ? (
-    <p className="text-[11px] font-bold text-[#425A70] lg:text-[12px]">
-      Admin
-    </p>
-  ) : (
-    <>
-      <HoverTooltip
-        text={creator?.name || "-"}
-        position="top"
-        className="w-full"
-      >
-        <p className="cursor-help truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
-          {creator?.name || "-"}
-        </p>
-      </HoverTooltip>
-
-      <div className="mt-1">
-        <CreatorBadge role={creator?.role} />
-      </div>
-
-      {(creator?.sellerId || creator?.partnerId) && (
-        <p className="mt-1 text-[10px] text-[#91A2AC]">
-          {creator?.sellerId || creator?.partnerId}
-        </p>
-      )}
-    </>
-  )}
-</td>
-                          <td className="hidden px-3 py-3.5 lg:table-cell">
-                            <div className="flex min-w-0 items-start gap-2">
-                              <FiMapPin
-                                size={13}
-                                className="mt-0.5 shrink-0 text-[#91A2AC]"
-                              />
-
+                        <td className="hidden px-2 py-3 sm:table-cell sm:px-3 sm:py-3.5">
+                          {creator?.role?.toLowerCase() === "admin" ? (
+                            <p className="text-[11px] font-bold text-[#425A70] lg:text-[12px]">
+                              Admin
+                            </p>
+                          ) : (
+                            <>
                               <HoverTooltip
-                                text={
-                                  [
-                                    property.locality,
-                                    property.city,
-                                    property.pinCode,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(", ") || "-"
-                                }
+                                text={creator?.name || "-"}
                                 position="top"
-                                className="min-w-0 flex-1"
+                                className="w-full"
                               >
-                                <div className="min-w-0 cursor-help">
-                                  <p className="truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
-                                    {property.locality ||
-                                      "-"}
-                                  </p>
-
-                                  <p className="mt-1 truncate text-[10px] text-[#91A2AC]">
-                                    {[
-                                      property.city,
-                                      property.pinCode,
-                                    ]
-                                      .filter(Boolean)
-                                      .join(" • ")}
-                                  </p>
-                                </div>
+                                <p className="cursor-help truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
+                                  {creator?.name || "-"}
+                                </p>
                               </HoverTooltip>
-                            </div>
-                          </td>
 
-                          <td className="px-2 py-3 sm:px-3 sm:py-3.5">
-                            <HoverTooltip
-                              text={formatStatus(
-                                property.status
+                              <div className="mt-1">
+                                <CreatorBadge role={creator?.role} />
+                              </div>
+
+                              {(creator?.sellerId || creator?.partnerId) && (
+                                <p className="mt-1 text-[10px] text-[#91A2AC]">
+                                  {creator?.sellerId || creator?.partnerId}
+                                </p>
                               )}
+                            </>
+                          )}
+                        </td>
+                        <td className="hidden px-3 py-3.5 lg:table-cell">
+                          <div className="flex min-w-0 items-start gap-2">
+                            <FiMapPin
+                              size={13}
+                              className="mt-0.5 shrink-0 text-[#91A2AC]"
+                            />
+
+                            <HoverTooltip
+                              text={
+                                [
+                                  property.locality,
+                                  property.city,
+                                  property.pinCode,
+                                ]
+                                  .filter(Boolean)
+                                  .join(", ") || "-"
+                              }
                               position="top"
-                              className="inline-block max-w-full"
+                              className="min-w-0 flex-1"
                             >
-                              <div className="cursor-help">
-                                <StatusBadge
-                                  status={
-                                    property.status
-                                  }
-                                />
+                              <div className="min-w-0 cursor-help">
+                                <p className="truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
+                                  {property.locality || "-"}
+                                </p>
+
+                                <p className="mt-1 truncate text-[10px] text-[#91A2AC]">
+                                  {[property.city, property.pinCode]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </p>
                               </div>
                             </HoverTooltip>
-                          </td>
+                          </div>
+                        </td>
 
-                          {/* <td className="px-2 py-3 sm:px-3 sm:py-3.5">
+                        <td className="px-2 py-3 sm:px-3 sm:py-3.5">
+                          <HoverTooltip
+                            text={formatStatus(property.status)}
+                            position="top"
+                            className="inline-block max-w-full"
+                          >
+                            <div className="cursor-help">
+                              <StatusBadge status={property.status} />
+                            </div>
+                          </HoverTooltip>
+                        </td>
+
+                        {/* <td className="px-2 py-3 sm:px-3 sm:py-3.5">
                             <HoverTooltip
                               text={formatCurrency(
                                 property.price
@@ -19601,118 +19584,201 @@ export default function PropertyManagement() {
                               {property.sizeUnit || ""}
                             </p>
                           </td> */}
-<td className="px-2 py-3 sm:px-3 sm:py-3.5">
-  <HoverTooltip
-    text={`${formatCurrency(property.price)} / ${
-      property.frequency?.toLowerCase() || "month"
-    }`}
-    position="top"
-    className="w-full"
-  >
-    <p className="cursor-help truncate text-[10px] font-extrabold text-[#173247] sm:text-[10px] lg:text-[11px]">
-      {formatCurrency(property.price)}{" "}
-      <span className="font-semibold text-[#91A2AC]">
-        / {property.frequency?.toLowerCase() || "month"}
-      </span>
-    </p>
-  </HoverTooltip>
+                        <td className="px-2 py-3 sm:px-3 sm:py-3.5">
+                          <HoverTooltip
+                            text={`${formatCurrency(property.price)} / ${
+                              property.frequency?.toLowerCase() || "month"
+                            }`}
+                            position="top"
+                            className="w-full"
+                          >
+                            <p className="cursor-help truncate text-[10px] font-extrabold text-[#173247] sm:text-[10px] lg:text-[11px]">
+                              {formatCurrency(property.price)}{" "}
+                              <span className="font-semibold text-[#91A2AC]">
+                                / {property.frequency?.toLowerCase() || "month"}
+                              </span>
+                            </p>
+                          </HoverTooltip>
 
-  <p className="mt-0.5 hidden truncate text-[10px] text-[#91A2AC] sm:block sm:text-[10px]">
-    {property.propertySize || "-"}{" "}
-    {property.sizeUnit || ""}
-  </p>
-</td>
-                          <td className="hidden px-3 py-3.5 xl:table-cell">
-                            {assignedPartner?.partnerId ? (
-                              <div>
-                                <HoverTooltip
-                                  text={
-                                    assignedPartner?.name ||
-                                    assignedPartner
-                                      ?.partnerId?.name ||
-                                    "-"
-                                  }
-                                  position="top"
-                                  className="w-full"
-                                >
-                                  <p className="cursor-help truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
-                                    {assignedPartner?.name ||
-                                      assignedPartner
-                                        ?.partnerId?.name ||
-                                      "-"}
-                                  </p>
-                                </HoverTooltip>
-
-                                <HoverTooltip
-                                  text={
-                                    assignedPartner?.partnerCode ||
-                                    assignedPartner
-                                      ?.partnerId
-                                      ?.partnerId ||
-                                    "-"
-                                  }
-                                  position="top"
-                                  className="mt-1 w-full"
-                                >
-                                  <p className="cursor-help truncate text-[10px] font-bold text-[#25B98B]">
-                                    {assignedPartner?.partnerCode ||
-                                      assignedPartner
-                                        ?.partnerId
-                                        ?.partnerId ||
-                                      "-"}
-                                  </p>
-                                </HoverTooltip>
-
-                                <p className="mt-1 text-[10px] capitalize text-[#91A2AC]">
-                                  {assignedPartner?.partnerType ||
-                                    assignedPartner
-                                      ?.partnerId
-                                      ?.partnerType ||
-                                    ""}
-                                </p>
-                              </div>
-                            ) : (
+                          <p className="mt-0.5 hidden truncate text-[10px] text-[#91A2AC] sm:block sm:text-[10px]">
+                            {property.propertySize || "-"}{" "}
+                            {property.sizeUnit || ""}
+                          </p>
+                        </td>
+                        <td className="hidden px-3 py-3.5 xl:table-cell">
+                          {assignedPartner?.partnerId ? (
+                            <div>
                               <HoverTooltip
-                                text="No partner has been assigned to this property."
+                                text={
+                                  assignedPartner?.name ||
+                                  assignedPartner?.partnerId?.name ||
+                                  "-"
+                                }
                                 position="top"
-                                className="inline-block"
+                                className="w-full"
                               >
-                                <span className="inline-flex cursor-help rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-orange-600">
-                                  Not Assigned
-                                </span>
+                                <p className="cursor-help truncate text-[10px] font-semibold text-[#425A70] lg:text-[11px]">
+                                  {assignedPartner?.name ||
+                                    assignedPartner?.partnerId?.name ||
+                                    "-"}
+                                </p>
                               </HoverTooltip>
-                            )}
-                          </td>
 
-                          <td className="px-1 py-3 sm:px-2 sm:py-3.5">
-                            <div className="flex items-center justify-center gap-1">
-                              <ActionButton title="View Property" tone="teal" onClick={() => handleOpenPreview(property)}>
-                                <FiEye size={15} />
-                              </ActionButton>
-                              <div className="relative" data-property-actions>
-                                <button type="button" aria-label={`More actions for ${property.title || "property"}`} aria-haspopup="menu" aria-expanded={openActionMenuId === String(property._id)}
-                                  onClick={() => setOpenActionMenuId((current) => current === String(property._id) ? null : String(property._id))}
-                                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5E9] bg-white text-[#1F4256] hover:bg-[#EAF9F4]">
-                                  <FiMoreVertical size={16} />
-                                </button>
-                                {openActionMenuId === String(property._id) && (
-                                  <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-[#DCE5E9] bg-white p-1.5 text-left shadow-xl">
-                                    <button type="button" role="menuitem" onClick={() => { setOpenActionMenuId(null); handleOpenEdit(property); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5]"><FiEdit2/> Edit Property</button>
-                                    <button type="button" role="menuitem" disabled={property.status === "Verified" || property.status === "Live"} onClick={() => { setOpenActionMenuId(null); handleVerifyProperty(property); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:opacity-40"><MdOutlineCheckCircle/> Verify Property</button>
-                                    <button type="button" role="menuitem" disabled={Boolean(property?.assignedPartner?.partnerId)} onClick={() => { setOpenActionMenuId(null); handleAssignPartner(property); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:cursor-not-allowed disabled:opacity-40"><FiUserPlus/> Assign Partner</button>
-                                    {property?.assignedPartner?.partnerId && <button type="button" role="menuitem" onClick={() => { setOpenActionMenuId(null); handleUnassignPartner(property); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-50"><FiUserPlus/> Unassign Partner</button>}
-                                    <button type="button" role="menuitem" disabled={property.status === "Live"} onClick={() => { setOpenActionMenuId(null); navigate(`/property-verification?propertyId=${encodeURIComponent(String(property._id))}`); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:cursor-not-allowed disabled:opacity-40"><FiClipboard/> Final Review &amp; Make Live</button>
-                                    <div className="my-1 border-t border-[#E7EDF0]"/>
-                                    <button type="button" role="menuitem" onClick={() => { setOpenActionMenuId(null); handleDeleteProperty(property._id); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"><FiTrash2/> Delete Property</button>
-                                  </div>
-                                )}
-                              </div>
+                              <HoverTooltip
+                                text={
+                                  assignedPartner?.partnerCode ||
+                                  assignedPartner?.partnerId?.partnerId ||
+                                  "-"
+                                }
+                                position="top"
+                                className="mt-1 w-full"
+                              >
+                                <p className="cursor-help truncate text-[10px] font-bold text-[#25B98B]">
+                                  {assignedPartner?.partnerCode ||
+                                    assignedPartner?.partnerId?.partnerId ||
+                                    "-"}
+                                </p>
+                              </HoverTooltip>
+
+                              <p className="mt-1 text-[10px] capitalize text-[#91A2AC]">
+                                {assignedPartner?.partnerType ||
+                                  assignedPartner?.partnerId?.partnerType ||
+                                  ""}
+                              </p>
                             </div>
-                          </td>
-                        </tr>
-                      );
-                    }
-                  )
+                          ) : (
+                            <HoverTooltip
+                              text="No partner has been assigned to this property."
+                              position="top"
+                              className="inline-block"
+                            >
+                              <span className="inline-flex cursor-help rounded-full bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-orange-600">
+                                Not Assigned
+                              </span>
+                            </HoverTooltip>
+                          )}
+                        </td>
+
+                        <td className="px-1 py-3 sm:px-2 sm:py-3.5">
+                          <div className="flex items-center justify-center gap-1">
+                            <ActionButton
+                              title="View Property"
+                              tone="teal"
+                              onClick={() => handleOpenPreview(property)}
+                            >
+                              <FiEye size={15} />
+                            </ActionButton>
+                            <div className="relative" data-property-actions>
+                              <button
+                                type="button"
+                                aria-label={`More actions for ${property.title || "property"}`}
+                                aria-haspopup="menu"
+                                aria-expanded={
+                                  openActionMenuId === String(property._id)
+                                }
+                                onClick={() =>
+                                  setOpenActionMenuId((current) =>
+                                    current === String(property._id)
+                                      ? null
+                                      : String(property._id),
+                                  )
+                                }
+                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE5E9] bg-white text-[#1F4256] hover:bg-[#EAF9F4]"
+                              >
+                                <FiMoreVertical size={16} />
+                              </button>
+                              {openActionMenuId === String(property._id) && (
+                                <div
+                                  role="menu"
+                                  className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-[#DCE5E9] bg-white p-1.5 text-left shadow-xl"
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenActionMenuId(null);
+                                      handleOpenEdit(property);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5]"
+                                  >
+                                    <FiEdit2 /> Edit Property
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={
+                                      property.status === "Verified" ||
+                                      property.status === "Live"
+                                    }
+                                    onClick={() => {
+                                      setOpenActionMenuId(null);
+                                      handleVerifyProperty(property);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:opacity-40"
+                                  >
+                                    <MdOutlineCheckCircle /> Verify Property
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={Boolean(
+                                      property?.assignedPartner?.partnerId,
+                                    )}
+                                    onClick={() => {
+                                      setOpenActionMenuId(null);
+                                      handleAssignPartner(property);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <FiUserPlus /> Assign Partner
+                                  </button>
+                                  {property?.assignedPartner?.partnerId && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenActionMenuId(null);
+                                        handleUnassignPartner(property);
+                                      }}
+                                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-50"
+                                    >
+                                      <FiUserPlus /> Unassign Partner
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={property.status === "Live"}
+                                    onClick={() => {
+                                      setOpenActionMenuId(null);
+                                      navigate(
+                                        `/property-verification?propertyId=${encodeURIComponent(String(property._id))}`,
+                                      );
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-[#1F4256] hover:bg-[#F0F8F5] disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <FiClipboard /> Final Review &amp; Make Live
+                                  </button>
+                                  <div className="my-1 border-t border-[#E7EDF0]" />
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenActionMenuId(null);
+                                      handleDeleteProperty(property._id);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                                  >
+                                    <FiTrash2 /> Delete Property
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -19731,9 +19797,7 @@ export default function PropertyManagement() {
                 <button
                   type="button"
                   onClick={() =>
-                    setCurrentPage((prev) =>
-                      Math.max(prev - 1, 1)
-                    )
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
                   aria-label="Previous page"
@@ -19745,7 +19809,7 @@ export default function PropertyManagement() {
                 <div className="flex items-center gap-1">
                   {Array.from(
                     { length: totalPages },
-                    (_, index) => index + 1
+                    (_, index) => index + 1,
                   ).map((page) => (
                     <button
                       key={page}
@@ -19765,9 +19829,7 @@ export default function PropertyManagement() {
                 <button
                   type="button"
                   onClick={() =>
-                    setCurrentPage((prev) =>
-                      Math.min(prev + 1, totalPages)
-                    )
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
                   aria-label="Next page"
@@ -19781,12 +19843,7 @@ export default function PropertyManagement() {
         </section>
       </div>
 
-      <AIAssistant
-        open={chatOpen}
-        onClose={() =>
-          setChatOpen(false)
-        }
-      />
+      <AIAssistant open={chatOpen} onClose={() => setChatOpen(false)} />
 
       <EditPropertyModal
         open={editOpen}
@@ -19795,9 +19852,7 @@ export default function PropertyManagement() {
           setEditOpen(false);
           setEditingProperty(null);
         }}
-        onUpdated={
-          handlePropertyUpdated
-        }
+        onUpdated={handlePropertyUpdated}
       />
 
       <PropertyPreview
@@ -19816,18 +19871,10 @@ export default function PropertyManagement() {
       />
 
       <button
-        onClick={() =>
-          setChatOpen(
-            (value) => !value
-          )
-        }
+        onClick={() => setChatOpen((value) => !value)}
         className="fixed bottom-4 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#1F3C50] text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:right-6"
       >
-        {chatOpen ? (
-          <FiX size={19} />
-        ) : (
-          <BsRobot size={19} />
-        )}
+        {chatOpen ? <FiX size={19} /> : <BsRobot size={19} />}
       </button>
     </div>
   );
@@ -19837,12 +19884,7 @@ export default function PropertyManagement() {
    SMALL UI COMPONENTS
 ========================================================= */
 
-function SummaryCard({
-  label,
-  value,
-  icon,
-  tone = "default",
-}) {
+function SummaryCard({ label, value, icon, tone = "default" }) {
   const tones = {
     default: {
       icon: "bg-[#EAF9F4] text-[#25B98B]",
@@ -19891,17 +19933,11 @@ function SummaryCard({
   );
 }
 
-function FilterChip({
-  children,
-  tone = "teal",
-}) {
+function FilterChip({ children, tone = "teal" }) {
   const tones = {
-    teal:
-      "bg-[#EAF9F4] text-[#15966F] border-teal-100",
-    amber:
-      "bg-[#FFF5E8] text-[#D97706] border-amber-100",
-    blue:
-      "bg-[#EEF6FF] text-[#2E90FA] border-blue-100",
+    teal: "bg-[#EAF9F4] text-[#15966F] border-teal-100",
+    amber: "bg-[#FFF5E8] text-[#D97706] border-amber-100",
+    blue: "bg-[#EEF6FF] text-[#2E90FA] border-blue-100",
   };
 
   return (
@@ -19921,24 +19957,15 @@ function ActionButton({
   tone = "slate",
 }) {
   const tones = {
-    teal:
-      "text-[#25B98B] hover:bg-[#EAF9F4]",
-    blue:
-      "text-blue-600 hover:bg-blue-50",
-    green:
-      "text-[#25B98B] hover:bg-[#EAF9F4]",
-    red:
-      "text-red-500 hover:bg-red-50",
-    slate:
-      "text-[#7D8C9C] hover:bg-[#F1F5F6]",
+    teal: "text-[#25B98B] hover:bg-[#EAF9F4]",
+    blue: "text-blue-600 hover:bg-blue-50",
+    green: "text-[#25B98B] hover:bg-[#EAF9F4]",
+    red: "text-red-500 hover:bg-red-50",
+    slate: "text-[#7D8C9C] hover:bg-[#F1F5F6]",
   };
 
   return (
-    <HoverTooltip
-      text={title}
-      position="top"
-      className="inline-flex"
-    >
+    <HoverTooltip text={title} position="top" className="inline-flex">
       <button
         type="button"
         aria-label={title}
@@ -19946,11 +19973,7 @@ function ActionButton({
         onClick={onClick}
         className={`flex h-7 w-7 items-center justify-center rounded-md transition sm:h-7 sm:w-7 ${
           tones[tone]
-        } ${
-          disabled
-            ? "cursor-not-allowed opacity-40"
-            : ""
-        }`}
+        } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
       >
         {children}
       </button>
@@ -19961,14 +19984,9 @@ function ActionButton({
 function TableLoading() {
   return (
     <tr>
-      <td
-        colSpan={7}
-        className="py-16 text-center"
-      >
+      <td colSpan={7} className="py-16 text-center">
         <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#DCE5E9] border-t-teal-600" />
-        <p className="mt-3 text-xs text-[#91A2AC]">
-          Loading properties...
-        </p>
+        <p className="mt-3 text-xs text-[#91A2AC]">Loading properties...</p>
       </td>
     </tr>
   );
@@ -19977,10 +19995,7 @@ function TableLoading() {
 function TableEmpty() {
   return (
     <tr>
-      <td
-        colSpan={7}
-        className="py-16 text-center"
-      >
+      <td colSpan={7} className="py-16 text-center">
         <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[16px] bg-[#F1F5F6] text-[#91A2AC]">
           <FiHome size={18} />
         </div>
@@ -20001,40 +20016,20 @@ function TableEmpty() {
    EDIT MODAL
 ========================================================= */
 
-function EditPropertyModal({
-  open,
-  property,
-  onClose,
-  onUpdated,
-}) {
-  const [form, setForm] =
-    useState({});
+function EditPropertyModal({ open, property, onClose, onUpdated }) {
+  const [form, setForm] = useState({});
 
-  const [
-    existingImages,
-    setExistingImages,
-  ] = useState([]);
+  const [existingImages, setExistingImages] = useState([]);
 
-  const [
-    newImages,
-    setNewImages,
-  ] = useState([]);
+  const [newImages, setNewImages] = useState([]);
 
-  const [
-    floorPlan,
-    setFloorPlan,
-  ] = useState(null);
+  const [floorPlan, setFloorPlan] = useState(null);
 
-  const [
-    reraCertificate,
-    setReraCertificate,
-  ] = useState(null);
+  const [reraCertificate, setReraCertificate] = useState(null);
 
-  const [video, setVideo] =
-    useState(null);
+  const [video, setVideo] = useState(null);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [saving, setSaving] = useState(false);
 
   useBodyScrollLock(open);
 
@@ -20043,86 +20038,40 @@ function EditPropertyModal({
 
     setForm({
       title: property.title || "",
-      transactionType:
-        property.transactionType ||
-        "Sale",
-      category:
-        property.category ||
-        "Residential",
-      propertySize:
-        property.propertySize || "",
-      sizeUnit:
-        property.sizeUnit ||
-        "sqft",
-      price:
-        property.price || "",
-      projectName:
-        property.projectName ||
-        "",
-      developerName:
-        property.developerName ||
-        "",
-      description:
-        property.description ||
-        "",
+      transactionType: property.transactionType || "Sale",
+      category: property.category || "Residential",
+      propertySize: property.propertySize || "",
+      sizeUnit: property.sizeUnit || "sqft",
+      price: property.price || "",
+      projectName: property.projectName || "",
+      developerName: property.developerName || "",
+      description: property.description || "",
       city: property.city || "",
-      locality:
-        property.locality || "",
-      pinCode:
-        property.pinCode || "",
-      address:
-        property.address || "",
-      latitude:
-        property.latitude ?? "",
-      longitude:
-        property.longitude ?? "",
-      maintenance:
-        property.maintenance ?? "",
-      bookingAmount:
-        property.bookingAmount ?? "",
-      negotiable:
-        Boolean(
-          property.negotiable
-        ),
-      superBuiltupArea:
-        property.superBuiltupArea ??
-        "",
-      carpetArea:
-        property.carpetArea ?? "",
-      bedrooms:
-        property.bedrooms || "",
-      bathrooms:
-        property.bathrooms || "",
-      balconies:
-        property.balconies || "",
-      parking:
-        property.parking || "",
-      floorNo:
-        property.floorNo ?? "",
-      totalFloors:
-        property.totalFloors ?? "",
-      facing:
-        property.facing || "",
-      furnishing:
-        property.furnishing || "",
-      amenities:
-        Array.isArray(
-          property.amenities
-        )
-          ? property.amenities.join(
-              ", "
-            )
-          : "",
-      tags: Array.isArray(
-        property.tags
-      )
-        ? property.tags.join(", ")
+      locality: property.locality || "",
+      pinCode: property.pinCode || "",
+      address: property.address || "",
+      latitude: property.latitude ?? "",
+      longitude: property.longitude ?? "",
+      maintenance: property.maintenance ?? "",
+      bookingAmount: property.bookingAmount ?? "",
+      negotiable: Boolean(property.negotiable),
+      superBuiltupArea: property.superBuiltupArea ?? "",
+      carpetArea: property.carpetArea ?? "",
+      bedrooms: property.bedrooms || "",
+      bathrooms: property.bathrooms || "",
+      balconies: property.balconies || "",
+      parking: property.parking || "",
+      floorNo: property.floorNo ?? "",
+      totalFloors: property.totalFloors ?? "",
+      facing: property.facing || "",
+      furnishing: property.furnishing || "",
+      amenities: Array.isArray(property.amenities)
+        ? property.amenities.join(", ")
         : "",
+      tags: Array.isArray(property.tags) ? property.tags.join(", ") : "",
     });
 
-    setExistingImages(
-      property.images || []
-    );
+    setExistingImages(property.images || []);
 
     setNewImages([]);
     setFloorPlan(null);
@@ -20130,101 +20079,60 @@ function EditPropertyModal({
     setVideo(null);
   }, [property]);
 
-  if (!open || !property)
-    return null;
+  if (!open || !property) return null;
 
-  const setField = (
-    name,
-    value
-  ) => {
+  const setField = (name, value) => {
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  const removeExistingImage = (
-    index
-  ) => {
+  const removeExistingImage = (index) => {
     setExistingImages((prev) =>
-      prev.filter(
-        (_, imageIndex) =>
-          imageIndex !== index
-      )
+      prev.filter((_, imageIndex) => imageIndex !== index),
     );
   };
 
-  const handleSubmit = async (
-    event
-  ) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const confirm =
-      await Swal.fire({
-        icon: "question",
-        title: "Update Property?",
-        text:
-          "Property details, images and documents will be updated.",
-        showCancelButton: true,
-        confirmButtonText:
-          "Yes, Update",
-        cancelButtonText: "Cancel",
-        confirmButtonColor: DARK,
-        cancelButtonColor:
-          "#64748b",
-      });
+    const confirm = await Swal.fire({
+      icon: "question",
+      title: "Update Property?",
+      text: "Property details, images and documents will be updated.",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Update",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: DARK,
+      cancelButtonColor: "#64748b",
+    });
 
-    if (!confirm.isConfirmed)
-      return;
+    if (!confirm.isConfirmed) return;
 
     try {
       setSaving(true);
 
-      const payload =
-        new FormData();
+      const payload = new FormData();
 
-      Object.entries(form).forEach(
-        ([key, value]) => {
-          if (
-            key === "amenities" ||
-            key === "tags"
-          )
-            return;
+      Object.entries(form).forEach(([key, value]) => {
+        if (key === "amenities" || key === "tags") return;
 
-          if (
-            typeof value ===
-            "boolean"
-          ) {
-            payload.append(
-              key,
-              value
-                ? "true"
-                : "false"
-            );
-          } else if (
-            value !== undefined &&
-            value !== null
-          ) {
-            payload.append(
-              key,
-              value
-            );
-          }
+        if (typeof value === "boolean") {
+          payload.append(key, value ? "true" : "false");
+        } else if (value !== undefined && value !== null) {
+          payload.append(key, value);
         }
-      );
+      });
 
       payload.append(
         "amenities",
         JSON.stringify(
-          String(
-            form.amenities || ""
-          )
+          String(form.amenities || "")
             .split(",")
-            .map((item) =>
-              item.trim()
-            )
-            .filter(Boolean)
-        )
+            .map((item) => item.trim())
+            .filter(Boolean),
+        ),
       );
 
       payload.append(
@@ -20232,63 +20140,36 @@ function EditPropertyModal({
         JSON.stringify(
           String(form.tags || "")
             .split(",")
-            .map((item) =>
-              item.trim()
-            )
-            .filter(Boolean)
-        )
+            .map((item) => item.trim())
+            .filter(Boolean),
+        ),
       );
 
-      payload.append(
-        "existingImages",
-        JSON.stringify(
-          existingImages
-        )
-      );
+      payload.append("existingImages", JSON.stringify(existingImages));
 
-      newImages.forEach(
-        (file) => {
-          payload.append(
-            "images",
-            file
-          );
-        }
-      );
+      newImages.forEach((file) => {
+        payload.append("images", file);
+      });
 
       if (floorPlan) {
-        payload.append(
-          "floorPlan",
-          floorPlan
-        );
+        payload.append("floorPlan", floorPlan);
       }
 
       if (reraCertificate) {
-        payload.append(
-          "reraCertificate",
-          reraCertificate
-        );
+        payload.append("reraCertificate", reraCertificate);
       }
 
       if (video) {
-        payload.append(
-          "video",
-          video
-        );
+        payload.append("video", video);
       }
 
-      const response =
-        await updatePropertyApi(
-          property._id,
-          payload
-        );
+      const response = await updatePropertyApi(property._id, payload);
 
       if (response?.success) {
         await Swal.fire({
           icon: "success",
           title: "Property Updated",
-          text:
-            response?.message ||
-            "Property updated successfully.",
+          text: response?.message || "Property updated successfully.",
           confirmButtonColor: DARK,
         });
 
@@ -20298,10 +20179,7 @@ function EditPropertyModal({
       await Swal.fire({
         icon: "error",
         title: "Update Failed",
-        text:
-          error?.response?.data
-            ?.message ||
-          "Unable to update property.",
+        text: error?.response?.data?.message || "Unable to update property.",
         confirmButtonColor: DARK,
       });
     } finally {
@@ -20327,8 +20205,7 @@ function EditPropertyModal({
             </div>
 
             <p className="mt-1 text-[10px] text-[#91A2AC]">
-              {property.propertyId} •
-              Update details, images and documents
+              {property.propertyId} • Update details, images and documents
             </p>
           </div>
 
@@ -20341,10 +20218,7 @@ function EditPropertyModal({
           </button>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col"
-        >
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           {/* BODY - ONLY THIS SCROLLS */}
           <div
             className={`min-h-0 flex-1 overflow-y-auto bg-[#fbfcfc] p-4 sm:p-6 ${SCROLLBAR_HIDDEN}`}
@@ -20356,36 +20230,17 @@ function EditPropertyModal({
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <EditField label="Title">
                   <input
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.title || ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "title",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.title || ""}
+                    onChange={(e) => setField("title", e.target.value)}
                   />
                 </EditField>
 
                 <EditField label="Category">
                   <select
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.category ||
-                      ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "category",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.category || ""}
+                    onChange={(e) => setField("category", e.target.value)}
                   >
                     {[
                       "Residential",
@@ -20393,109 +20248,50 @@ function EditPropertyModal({
                       "Rental",
                       "Sell",
                       "Plot/Land",
-                    ].map(
-                      (item) => (
-                        <option
-                          key={item}
-                        >
-                          {item}
-                        </option>
-                      )
-                    )}
+                    ].map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
                   </select>
                 </EditField>
 
                 <EditField label="Transaction">
                   <select
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.transactionType ||
-                      ""
-                    }
+                    className={inputClass}
+                    value={form.transactionType || ""}
                     onChange={(e) =>
-                      setField(
-                        "transactionType",
-                        e.target.value
-                      )
+                      setField("transactionType", e.target.value)
                     }
                   >
-                    <option>
-                      Sale
-                    </option>
-                    <option>
-                      Rent
-                    </option>
+                    <option>Sale</option>
+                    <option>Rent</option>
                   </select>
                 </EditField>
 
                 <EditField label="Price">
                   <input
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.price || ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "price",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.price || ""}
+                    onChange={(e) => setField("price", e.target.value)}
                   />
                 </EditField>
 
                 <EditField label="Property Size">
                   <input
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.propertySize ||
-                      ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "propertySize",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.propertySize || ""}
+                    onChange={(e) => setField("propertySize", e.target.value)}
                   />
                 </EditField>
 
                 <EditField label="Size Unit">
                   <select
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.sizeUnit ||
-                      "sqft"
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "sizeUnit",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.sizeUnit || "sqft"}
+                    onChange={(e) => setField("sizeUnit", e.target.value)}
                   >
-                    {[
-                      "sqft",
-                      "sqyd",
-                      "sqm",
-                      "acre",
-                      "bigha",
-                    ].map(
-                      (item) => (
-                        <option
-                          key={item}
-                        >
-                          {item}
-                        </option>
-                      )
-                    )}
+                    {["sqft", "sqyd", "sqm", "acre", "bigha"].map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
                   </select>
                 </EditField>
               </div>
@@ -20507,62 +20303,23 @@ function EditPropertyModal({
             >
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {[
-                  [
-                    "projectName",
-                    "Project Name",
-                  ],
-                  [
-                    "developerName",
-                    "Developer Name",
-                  ],
+                  ["projectName", "Project Name"],
+                  ["developerName", "Developer Name"],
                   ["city", "City"],
-                  [
-                    "locality",
-                    "Locality",
-                  ],
-                  [
-                    "pinCode",
-                    "Pin Code",
-                  ],
-                  [
-                    "address",
-                    "Address",
-                  ],
-                  [
-                    "latitude",
-                    "Latitude",
-                  ],
-                  [
-                    "longitude",
-                    "Longitude",
-                  ],
-                ].map(
-                  ([name, label]) => (
-                    <EditField
-                      key={name}
-                      label={label}
-                    >
-                      <input
-                        className={
-                          inputClass
-                        }
-                        value={
-                          form[name] ??
-                          ""
-                        }
-                        onChange={(
-                          e
-                        ) =>
-                          setField(
-                            name,
-                            e.target
-                              .value
-                          )
-                        }
-                      />
-                    </EditField>
-                  )
-                )}
+                  ["locality", "Locality"],
+                  ["pinCode", "Pin Code"],
+                  ["address", "Address"],
+                  ["latitude", "Latitude"],
+                  ["longitude", "Longitude"],
+                ].map(([name, label]) => (
+                  <EditField key={name} label={label}>
+                    <input
+                      className={inputClass}
+                      value={form[name] ?? ""}
+                      onChange={(e) => setField(name, e.target.value)}
+                    />
+                  </EditField>
+                ))}
               </div>
             </SectionCard>
 
@@ -20572,142 +20329,54 @@ function EditPropertyModal({
             >
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {[
-                  [
-                    "maintenance",
-                    "Maintenance",
-                  ],
-                  [
-                    "bookingAmount",
-                    "Booking Amount",
-                  ],
-                  [
-                    "superBuiltupArea",
-                    "Super Built-up Area",
-                  ],
-                  [
-                    "carpetArea",
-                    "Carpet Area",
-                  ],
-                  [
-                    "bedrooms",
-                    "Bedrooms",
-                  ],
-                  [
-                    "bathrooms",
-                    "Bathrooms",
-                  ],
-                  [
-                    "balconies",
-                    "Balconies",
-                  ],
-                  [
-                    "parking",
-                    "Parking",
-                  ],
-                  [
-                    "floorNo",
-                    "Floor No",
-                  ],
-                  [
-                    "totalFloors",
-                    "Total Floors",
-                  ],
-                  [
-                    "facing",
-                    "Facing",
-                  ],
-                  [
-                    "furnishing",
-                    "Furnishing",
-                  ],
-                ].map(
-                  ([name, label]) => (
-                    <EditField
-                      key={name}
-                      label={label}
-                    >
-                      <input
-                        className={
-                          inputClass
-                        }
-                        value={
-                          form[name] ??
-                          ""
-                        }
-                        onChange={(
-                          e
-                        ) =>
-                          setField(
-                            name,
-                            e.target
-                              .value
-                          )
-                        }
-                      />
-                    </EditField>
-                  )
-                )}
+                  ["maintenance", "Maintenance"],
+                  ["bookingAmount", "Booking Amount"],
+                  ["superBuiltupArea", "Super Built-up Area"],
+                  ["carpetArea", "Carpet Area"],
+                  ["bedrooms", "Bedrooms"],
+                  ["bathrooms", "Bathrooms"],
+                  ["balconies", "Balconies"],
+                  ["parking", "Parking"],
+                  ["floorNo", "Floor No"],
+                  ["totalFloors", "Total Floors"],
+                  ["facing", "Facing"],
+                  ["furnishing", "Furnishing"],
+                ].map(([name, label]) => (
+                  <EditField key={name} label={label}>
+                    <input
+                      className={inputClass}
+                      value={form[name] ?? ""}
+                      onChange={(e) => setField(name, e.target.value)}
+                    />
+                  </EditField>
+                ))}
 
                 <EditField label="Negotiable">
                   <select
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.negotiable
-                        ? "true"
-                        : "false"
-                    }
+                    className={inputClass}
+                    value={form.negotiable ? "true" : "false"}
                     onChange={(e) =>
-                      setField(
-                        "negotiable",
-                        e.target
-                          .value ===
-                          "true"
-                      )
+                      setField("negotiable", e.target.value === "true")
                     }
                   >
-                    <option value="false">
-                      No
-                    </option>
-                    <option value="true">
-                      Yes
-                    </option>
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
                   </select>
                 </EditField>
 
                 <EditField label="Amenities (comma separated)">
                   <input
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.amenities ||
-                      ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "amenities",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.amenities || ""}
+                    onChange={(e) => setField("amenities", e.target.value)}
                   />
                 </EditField>
 
                 <EditField label="Tags (comma separated)">
                   <input
-                    className={
-                      inputClass
-                    }
-                    value={
-                      form.tags || ""
-                    }
-                    onChange={(e) =>
-                      setField(
-                        "tags",
-                        e.target.value
-                      )
-                    }
+                    className={inputClass}
+                    value={form.tags || ""}
+                    onChange={(e) => setField("tags", e.target.value)}
                   />
                 </EditField>
 
@@ -20716,17 +20385,8 @@ function EditPropertyModal({
                     <textarea
                       rows={4}
                       className="w-full rounded-xl border border-[#DCE5E9] bg-white p-3 text-xs text-[#425A70] outline-none transition focus:border-[#35C99A]/50 focus:ring-2 focus:ring-teal-50"
-                      value={
-                        form.description ||
-                        ""
-                      }
-                      onChange={(e) =>
-                        setField(
-                          "description",
-                          e.target
-                            .value
-                        )
-                      }
+                      value={form.description || ""}
+                      onChange={(e) => setField("description", e.target.value)}
                     />
                   </EditField>
                 </div>
@@ -20746,48 +20406,29 @@ function EditPropertyModal({
                   className={`mt-3 flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 ${SCROLLBAR_HIDDEN}`}
                 >
                   {existingImages.length ? (
-                    existingImages.map(
-                      (
-                        image,
-                        index
-                      ) => (
-                        <div
-                          key={
-                            image?.public_id ||
-                            index
-                          }
-                          className="relative shrink-0"
-                        >
-                          <img
-                            src={
-                              image?.url
-                            }
-                            alt=""
-                            className="h-24 w-32 rounded-xl border border-[#DCE5E9] object-cover"
-                          />
+                    existingImages.map((image, index) => (
+                      <div
+                        key={image?.public_id || index}
+                        className="relative shrink-0"
+                      >
+                        <img
+                          src={image?.url}
+                          alt=""
+                          className="h-24 w-32 rounded-xl border border-[#DCE5E9] object-cover"
+                        />
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              removeExistingImage(
-                                index
-                              )
-                            }
-                            className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white shadow-md"
-                          >
-                            <FiX
-                              size={
-                                12
-                              }
-                            />
-                          </button>
-                        </div>
-                      )
-                    )
+                        <button
+                          type="button"
+                          onClick={() => removeExistingImage(index)}
+                          className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white shadow-md"
+                        >
+                          <FiX size={12} />
+                        </button>
+                      </div>
+                    ))
                   ) : (
                     <p className="text-[10px] text-[#91A2AC]">
-                      No existing
-                      images.
+                      No existing images.
                     </p>
                   )}
                 </div>
@@ -20808,58 +20449,33 @@ function EditPropertyModal({
                     multiple
                     accept="image/*"
                     onChange={(e) =>
-                      setNewImages(
-                        Array.from(
-                          e.target
-                            .files || []
-                        )
-                      )
+                      setNewImages(Array.from(e.target.files || []))
                     }
                     className="mt-3 block w-full text-[10px] text-[#7D8C9C]"
                   />
                 </UploadCard>
 
                 <UploadCard
-                  icon={
-                    <FiFileText />
-                  }
+                  icon={<FiFileText />}
                   label="Floor Plan"
-                  text={
-                    floorPlan?.name ||
-                    "Replace file"
-                  }
+                  text={floorPlan?.name || "Replace file"}
                 >
                   <input
                     type="file"
-                    onChange={(e) =>
-                      setFloorPlan(
-                        e.target
-                          .files?.[0] ||
-                          null
-                      )
-                    }
+                    onChange={(e) => setFloorPlan(e.target.files?.[0] || null)}
                     className="mt-3 block w-full text-[10px] text-[#7D8C9C]"
                   />
                 </UploadCard>
 
                 <UploadCard
-                  icon={
-                    <FiFileText />
-                  }
+                  icon={<FiFileText />}
                   label="RERA"
-                  text={
-                    reraCertificate?.name ||
-                    "Replace certificate"
-                  }
+                  text={reraCertificate?.name || "Replace certificate"}
                 >
                   <input
                     type="file"
                     onChange={(e) =>
-                      setReraCertificate(
-                        e.target
-                          .files?.[0] ||
-                          null
-                      )
+                      setReraCertificate(e.target.files?.[0] || null)
                     }
                     className="mt-3 block w-full text-[10px] text-[#7D8C9C]"
                   />
@@ -20868,21 +20484,12 @@ function EditPropertyModal({
                 <UploadCard
                   icon={<FiVideo />}
                   label="Video"
-                  text={
-                    video?.name ||
-                    "Upload walkthrough"
-                  }
+                  text={video?.name || "Upload walkthrough"}
                 >
                   <input
                     type="file"
                     accept="video/*"
-                    onChange={(e) =>
-                      setVideo(
-                        e.target
-                          .files?.[0] ||
-                          null
-                      )
-                    }
+                    onChange={(e) => setVideo(e.target.files?.[0] || null)}
                     className="mt-3 block w-full text-[10px] text-[#7D8C9C]"
                   />
                 </UploadCard>
@@ -20905,9 +20512,7 @@ function EditPropertyModal({
               disabled={saving}
               className="h-[38px] rounded-lg bg-[#1F3C50] px-6 text-xs font-bold text-white transition hover:bg-[#123b36] disabled:opacity-50"
             >
-              {saving
-                ? "Updating..."
-                : "Update Property"}
+              {saving ? "Updating..." : "Update Property"}
             </button>
           </div>
         </form>
@@ -20916,10 +20521,7 @@ function EditPropertyModal({
   );
 }
 
-function EditField({
-  label,
-  children,
-}) {
+function EditField({ label, children }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">
@@ -20930,20 +20532,12 @@ function EditField({
   );
 }
 
-function SectionCard({
-  title,
-  subtitle,
-  children,
-}) {
+function SectionCard({ title, subtitle, children }) {
   return (
     <section className="mb-4 rounded-[16px] border border-[#DCE5E9] bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-extrabold text-[#173247]">
-          {title}
-        </h3>
-        <p className="mt-0.5 text-[10px] text-[#91A2AC]">
-          {subtitle}
-        </p>
+        <h3 className="text-sm font-extrabold text-[#173247]">{title}</h3>
+        <p className="mt-0.5 text-[10px] text-[#91A2AC]">{subtitle}</p>
       </div>
 
       {children}
@@ -20951,25 +20545,16 @@ function SectionCard({
   );
 }
 
-function UploadCard({
-  icon,
-  label,
-  text,
-  children,
-}) {
+function UploadCard({ icon, label, text, children }) {
   return (
     <div className="rounded-[16px] border border-dashed border-slate-300 bg-[#F8FAFB] p-4">
       <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#25B98B] shadow-sm">
         {icon}
       </div>
 
-      <p className="mt-3 text-xs font-bold text-[#425A70]">
-        {label}
-      </p>
+      <p className="mt-3 text-xs font-bold text-[#425A70]">{label}</p>
 
-      <p className="mt-1 truncate text-[10px] text-[#91A2AC]">
-        {text}
-      </p>
+      <p className="mt-1 truncate text-[10px] text-[#91A2AC]">{text}</p>
 
       {children}
     </div>
@@ -22190,11 +21775,7 @@ function UploadCard({
    PROPERTY PREVIEW
 ========================================================= */
 
-function PropertyPreview({
-  open,
-  property,
-  onClose,
-}) {
+function PropertyPreview({ open, property, onClose }) {
   const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(0);
   const [downloadingDoc, setDownloadingDoc] = useState("");
@@ -22224,16 +21805,11 @@ function PropertyPreview({
     if (Array.isArray(value)) {
       return value.filter(
         (item) =>
-          item !== undefined &&
-          item !== null &&
-          String(item).trim() !== ""
+          item !== undefined && item !== null && String(item).trim() !== "",
       );
     }
 
-    if (
-      typeof value === "string" &&
-      value.trim()
-    ) {
+    if (typeof value === "string" && value.trim()) {
       return value
         .split(",")
         .map((item) => item.trim())
@@ -22327,41 +21903,28 @@ function PropertyPreview({
 
   const rent = property.rent || {};
 
-  const securityDeposit =
-    property.securityDeposit || {};
+  const securityDeposit = property.securityDeposit || {};
 
-  const specifications =
-    property.specifications || {};
+  const specifications = property.specifications || {};
 
   const media = property.media || {};
 
-  const availability =
-    property.availability || {};
+  const availability = property.availability || {};
 
   const images =
-    Array.isArray(property.images) &&
-    property.images.length
-      ? property.images.filter(
-          (item) => item?.url
-        )
-      : Array.isArray(media.images) &&
-        media.images.length
-      ? media.images.filter(
-          (item) => item?.url
-        )
-      : [
-          {
-            url:
-              "https://via.placeholder.com/1200x700?text=Property+Image",
-          },
-        ];
+    Array.isArray(property.images) && property.images.length
+      ? property.images.filter((item) => item?.url)
+      : Array.isArray(media.images) && media.images.length
+        ? media.images.filter((item) => item?.url)
+        : [
+            {
+              url: "https://via.placeholder.com/1200x700?text=Property+Image",
+            },
+          ];
 
-  const videos =
-    Array.isArray(media.videos)
-      ? media.videos.filter(
-          (item) => item?.url
-        )
-      : [];
+  const videos = Array.isArray(media.videos)
+    ? media.videos.filter((item) => item?.url)
+    : [];
 
   const locationText =
     [
@@ -22370,80 +21933,49 @@ function PropertyPreview({
       location.state || property.state,
     ]
       .filter(Boolean)
-      .join(", ") ||
-    "Location not available";
+      .join(", ") || "Location not available";
 
-  const rentAmount = hasValue(rent.amount)
-    ? rent.amount
-    : property.price;
+  const rentAmount = hasValue(rent.amount) ? rent.amount : property.price;
 
-  const rentFrequency =
-    rent.frequency ||
-    property.frequency ||
-    "";
+  const rentFrequency = rent.frequency || property.frequency || "";
 
   const rentNegotiable =
-    rent.negotiable !== undefined
-      ? rent.negotiable
-      : property.negotiable;
+    rent.negotiable !== undefined ? rent.negotiable : property.negotiable;
 
-  const maintenance =
-    hasValue(property.maintenance)
-      ? property.maintenance
-      : null;
+  const maintenance = hasValue(property.maintenance)
+    ? property.maintenance
+    : null;
 
-  const securityDepositAmount =
-    hasValue(securityDeposit.amount)
-      ? securityDeposit.amount
-      : null;
+  const securityDepositAmount = hasValue(securityDeposit.amount)
+    ? securityDeposit.amount
+    : null;
 
   const securityDepositText =
     securityDepositAmount !== null
       ? `${money(securityDepositAmount)}${
-          securityDeposit.type
-            ? ` (${securityDeposit.type})`
-            : ""
+          securityDeposit.type ? ` (${securityDeposit.type})` : ""
         }`
       : "—";
 
-  const bhk =
-    property.bhk ||
-    property.bedrooms ||
-    "—";
+  const bhk = property.bhk || property.bedrooms || "—";
 
-  const areaDetails = Array.isArray(
-    property.areaDetails
-  )
+  const areaDetails = Array.isArray(property.areaDetails)
     ? property.areaDetails.filter(Boolean)
     : [];
 
-  const additionalSpaces = toArray(
-    property.additionalSpaces
-  );
+  const additionalSpaces = toArray(property.additionalSpaces);
 
-  const suitedFor = toArray(
-    property.suitedFor
-  );
+  const suitedFor = toArray(property.suitedFor);
 
-  const amenities = toArray(
-    property.amenities
-  );
+  const amenities = toArray(property.amenities);
 
-  const propertyHighlights = toArray(
-    property.propertyHighlights
-  );
+  const propertyHighlights = toArray(property.propertyHighlights);
 
-  const tags = toArray(
-    property.tags
-  );
+  const tags = toArray(property.tags);
 
-  const waterSources = toArray(
-    specifications.waterSources
-  );
+  const waterSources = toArray(specifications.waterSources);
 
-  const locationAdvantages = toArray(
-    specifications.locationAdvantages
-  );
+  const locationAdvantages = toArray(specifications.locationAdvantages);
 
   const isRentProperty =
     /rent|lease/i.test(
@@ -22454,71 +21986,41 @@ function PropertyPreview({
           property.purpose ||
           property.propertyFor ||
           property.propertyType ||
-          ""
-      )
+          "",
+      ),
     ) ||
     hasValue(property.rent) ||
     hasValue(property.securityDeposit);
 
-  const displayBedrooms =
-    hasValue(property.bedrooms)
-      ? property.bedrooms
-      : bhk;
+  const displayBedrooms = hasValue(property.bedrooms) ? property.bedrooms : bhk;
 
-  const displayBathrooms =
-    hasValue(
-      specifications.bathrooms
-    )
-      ? specifications.bathrooms
-      : property.bathrooms;
+  const displayBathrooms = hasValue(specifications.bathrooms)
+    ? specifications.bathrooms
+    : property.bathrooms;
 
-  const displayBalconies =
-    hasValue(
-      specifications.balconies
-    )
-      ? specifications.balconies
-      : property.balconies;
+  const displayBalconies = hasValue(specifications.balconies)
+    ? specifications.balconies
+    : property.balconies;
 
-  const displayParking =
-    hasValue(property.parking)
-      ? property.parking
-      : hasValue(
-          specifications.coveredParking
-        ) ||
-        hasValue(
-          specifications.openParking
-        )
-      ? Number(
-          specifications.coveredParking || 0
-        ) +
-          Number(
-            specifications.openParking || 0
-          )
+  const displayParking = hasValue(property.parking)
+    ? property.parking
+    : hasValue(specifications.coveredParking) ||
+        hasValue(specifications.openParking)
+      ? Number(specifications.coveredParking || 0) +
+        Number(specifications.openParking || 0)
       : null;
 
-  const displayFloorNo =
-    hasValue(
-      specifications.propertyFloor
-    )
-      ? specifications.propertyFloor
-      : property.floorNo;
+  const displayFloorNo = hasValue(specifications.propertyFloor)
+    ? specifications.propertyFloor
+    : property.floorNo;
 
-  const displayTotalFloors =
-    hasValue(
-      specifications.totalFloorCount
-    )
-      ? specifications.totalFloorCount
-      : property.totalFloors;
+  const displayTotalFloors = hasValue(specifications.totalFloorCount)
+    ? specifications.totalFloorCount
+    : property.totalFloors;
 
-  const displayFacing =
-    specifications.facing ||
-    property.facing ||
-    "";
+  const displayFacing = specifications.facing || property.facing || "";
 
-  const projectName =
-    property.projectName ||
-    property.project?.name ||
-    "";
+  const projectName = property.projectName || property.project?.name || "";
 
   const developerName =
     property.developerName ||
@@ -22531,16 +22033,11 @@ function PropertyPreview({
      HIDE WHEN keepUnitNoPrivate = true
   ========================================================= */
 
-  const keepUnitNoPrivate =
-    specifications.keepUnitNoPrivate === true;
+  const keepUnitNoPrivate = specifications.keepUnitNoPrivate === true;
 
-  const connectingRoadWidth =
-    specifications.connectingRoadWidth || {};
+  const connectingRoadWidth = specifications.connectingRoadWidth || {};
 
-  const hasConnectingRoadWidth =
-    hasValue(
-      connectingRoadWidth.value
-    );
+  const hasConnectingRoadWidth = hasValue(connectingRoadWidth.value);
 
   /* =========================================================
      DOCUMENTS / MEDIA
@@ -22552,74 +22049,41 @@ function PropertyPreview({
       : property.floorPlan?.url || "";
 
   const reraUrl =
-    typeof property.reraCertificate ===
-    "string"
+    typeof property.reraCertificate === "string"
       ? property.reraCertificate
-      : property.reraCertificate?.url ||
-        "";
+      : property.reraCertificate?.url || "";
 
   const uploadedVideoUrl =
     typeof property.video === "string"
       ? property.video
       : property.video?.url || "";
 
-  const getYouTubeEmbedUrl = (
-    url = ""
-  ) => {
+  const getYouTubeEmbedUrl = (url = "") => {
     if (!url) return "";
 
     try {
       const parsed = new URL(url);
 
-      if (
-        parsed.hostname.includes(
-          "youtube.com"
-        )
-      ) {
-        if (
-          parsed.pathname.startsWith(
-            "/embed/"
-          )
-        ) {
+      if (parsed.hostname.includes("youtube.com")) {
+        if (parsed.pathname.startsWith("/embed/")) {
           return url;
         }
 
-        if (
-          parsed.pathname.startsWith(
-            "/shorts/"
-          )
-        ) {
-          const id =
-            parsed.pathname
-              .split("/shorts/")[1]
-              ?.split("/")[0];
+        if (parsed.pathname.startsWith("/shorts/")) {
+          const id = parsed.pathname.split("/shorts/")[1]?.split("/")[0];
 
-          return id
-            ? `https://www.youtube.com/embed/${id}`
-            : "";
+          return id ? `https://www.youtube.com/embed/${id}` : "";
         }
 
-        const id =
-          parsed.searchParams.get("v");
+        const id = parsed.searchParams.get("v");
 
-        return id
-          ? `https://www.youtube.com/embed/${id}`
-          : "";
+        return id ? `https://www.youtube.com/embed/${id}` : "";
       }
 
-      if (
-        parsed.hostname.includes(
-          "youtu.be"
-        )
-      ) {
-        const id =
-          parsed.pathname
-            .replace("/", "")
-            .split("/")[0];
+      if (parsed.hostname.includes("youtu.be")) {
+        const id = parsed.pathname.replace("/", "").split("/")[0];
 
-        return id
-          ? `https://www.youtube.com/embed/${id}`
-          : "";
+        return id ? `https://www.youtube.com/embed/${id}` : "";
       }
 
       return "";
@@ -22628,24 +22092,16 @@ function PropertyPreview({
     }
   };
 
-  const youtubeEmbed =
-    getYouTubeEmbedUrl(
-      property.videoLink || ""
-    );
+  const youtubeEmbed = getYouTubeEmbedUrl(property.videoLink || "");
 
   const isDirectVideo = (url = "") =>
-    /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(
-      String(url)
-    );
+    /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(String(url));
 
   /* =========================================================
      DOCUMENT DOWNLOAD
   ========================================================= */
 
-  const cleanFilePart = (
-    value,
-    fallback
-  ) =>
+  const cleanFilePart = (value, fallback) =>
     String(value || fallback)
       .trim()
       .replace(/[^\w\s-]/g, "")
@@ -22653,90 +22109,57 @@ function PropertyPreview({
       .replace(/_+/g, "_")
       .replace(/^_+|_+$/g, "");
 
-  const getExtension = (
-    url,
-    fallback = "pdf"
-  ) => {
+  const getExtension = (url, fallback = "pdf") => {
     try {
-      const cleanUrl =
-        String(url || "").split("?")[0];
+      const cleanUrl = String(url || "").split("?")[0];
 
-      const filename =
-        cleanUrl.split("/").pop() || "";
+      const filename = cleanUrl.split("/").pop() || "";
 
       const ext = filename.includes(".")
-        ? filename
-            .split(".")
-            .pop()
-            .toLowerCase()
+        ? filename.split(".").pop().toLowerCase()
         : "";
 
-      return ext && ext.length <= 6
-        ? ext
-        : fallback;
+      return ext && ext.length <= 6 ? ext : fallback;
     } catch {
       return fallback;
     }
   };
 
-  const downloadDocument = async (
-    url,
-    type
-  ) => {
+  const downloadDocument = async (url, type) => {
     if (!url) return;
 
-    const propertyName =
-      cleanFilePart(
-        property.title,
-        property.propertyId ||
-          "Property"
-      );
+    const propertyName = cleanFilePart(
+      property.title,
+      property.propertyId || "Property",
+    );
 
-    const locationName =
-      cleanFilePart(
-        [
-          location.locality ||
-            property.locality,
-          location.city ||
-            property.city,
-        ]
-          .filter(Boolean)
-          .join("_"),
-        "Location"
-      );
+    const locationName = cleanFilePart(
+      [location.locality || property.locality, location.city || property.city]
+        .filter(Boolean)
+        .join("_"),
+      "Location",
+    );
 
-    const documentName =
-      cleanFilePart(
-        type,
-        "Document"
-      );
+    const documentName = cleanFilePart(type, "Document");
 
-    const extension =
-      getExtension(url);
+    const extension = getExtension(url);
 
-    const filename =
-      `${propertyName}_${locationName}_${documentName}.${extension}`;
+    const filename = `${propertyName}_${locationName}_${documentName}.${extension}`;
 
     try {
       setDownloadingDoc(type);
 
-      const response =
-        await fetch(url);
+      const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error(
-          "Document download failed"
-        );
+        throw new Error("Document download failed");
       }
 
-      const blob =
-        await response.blob();
+      const blob = await response.blob();
 
-      const objectUrl =
-        URL.createObjectURL(blob);
+      const objectUrl = URL.createObjectURL(blob);
 
-      const link =
-        document.createElement("a");
+      const link = document.createElement("a");
 
       link.href = objectUrl;
       link.download = filename;
@@ -22747,13 +22170,9 @@ function PropertyPreview({
 
       URL.revokeObjectURL(objectUrl);
     } catch (error) {
-      console.error(
-        "Document Download Error:",
-        error
-      );
+      console.error("Document Download Error:", error);
 
-      const link =
-        document.createElement("a");
+      const link = document.createElement("a");
 
       link.href = url;
       link.download = filename;
@@ -22773,29 +22192,16 @@ function PropertyPreview({
   ========================================================= */
 
   const previousImage = () =>
-    setSelectedImage((prev) =>
-      prev === 0
-        ? images.length - 1
-        : prev - 1
-    );
+    setSelectedImage((prev) => (prev === 0 ? images.length - 1 : prev - 1));
 
   const nextImage = () =>
-    setSelectedImage((prev) =>
-      prev === images.length - 1
-        ? 0
-        : prev + 1
-    );
+    setSelectedImage((prev) => (prev === images.length - 1 ? 0 : prev + 1));
 
   /* =========================================================
      REUSABLE CARD
   ========================================================= */
 
-  const DetailCard = ({
-    label,
-    value,
-    icon,
-    highlight = false,
-  }) => (
+  const DetailCard = ({ label, value, icon, highlight = false }) => (
     <div
       className={`rounded-2xl border p-4 ${
         highlight
@@ -22828,9 +22234,7 @@ function PropertyPreview({
                 : "font-bold text-[#1F4256]"
             }`}
           >
-            {value === "" ||
-            value === null ||
-            value === undefined
+            {value === "" || value === null || value === undefined
               ? "—"
               : value}
           </p>
@@ -22839,40 +22243,29 @@ function PropertyPreview({
     </div>
   );
 
-  const SectionHeading = ({
-    icon,
-    title,
-    subtitle,
-  }) => (
+  const SectionHeading = ({ icon, title, subtitle }) => (
     <div className="mb-5 flex items-start gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1F4256] text-white">
         {icon}
       </div>
 
       <div>
-        <h3 className="text-lg font-bold text-[#1F4256]">
-          {title}
-        </h3>
+        <h3 className="text-lg font-bold text-[#1F4256]">{title}</h3>
 
         {subtitle && (
-          <p className="mt-0.5 text-xs leading-5 text-[#8197A2]">
-            {subtitle}
-          </p>
+          <p className="mt-0.5 text-xs leading-5 text-[#8197A2]">{subtitle}</p>
         )}
       </div>
     </div>
   );
 
-  const Pill = ({
-    children,
-    type = "default",
-  }) => {
+  const Pill = ({ children, type = "default" }) => {
     const classes =
       type === "highlight"
         ? "border-[#3ED6AE]/50 bg-[#E9FBF6] text-[#168A70]"
         : type === "tag"
-        ? "bg-[#1F4256]/5 text-[#1F4256]"
-        : "border-[#3ED6AE]/30 bg-[#E9FBF6] text-[#168A70]";
+          ? "bg-[#1F4256]/5 text-[#1F4256]"
+          : "border-[#3ED6AE]/30 bg-[#E9FBF6] text-[#168A70]";
 
     return (
       <span
@@ -22886,7 +22279,6 @@ function PropertyPreview({
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[#102C3A]/75 p-2 backdrop-blur-sm sm:p-4">
       <div className="flex max-h-[95vh] w-full max-w-7xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl">
-
         {/* =====================================================
             HEADER
         ===================================================== */}
@@ -22903,15 +22295,10 @@ function PropertyPreview({
 
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-xl font-bold sm:text-2xl">
-                  {property.title ||
-                    "Untitled Property"}
+                  {property.title || "Untitled Property"}
                 </h2>
 
-                <StatusBadge
-                  status={
-                    property.status
-                  }
-                />
+                <StatusBadge status={property.status} />
               </div>
 
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
@@ -22958,24 +22345,15 @@ function PropertyPreview({
           className={`min-h-0 flex-1 overflow-y-auto bg-[#F4F7F8] ${SCROLLBAR_HIDDEN}`}
         >
           <div className="space-y-6 p-3 sm:p-6">
-
             {/* =================================================
                 IMAGE GALLERY
             ================================================= */}
 
             <section className="overflow-hidden rounded-3xl border border-[#DDE7EA] bg-white shadow-sm">
               <div className="relative h-[280px] bg-slate-100 sm:h-[460px]">
-
                 <img
-                  src={
-                    images[
-                      selectedImage
-                    ]?.url
-                  }
-                  alt={
-                    property.title ||
-                    "Property"
-                  }
+                  src={images[selectedImage]?.url}
+                  alt={property.title || "Property"}
                   className="h-full w-full object-cover"
                 />
 
@@ -22984,25 +22362,19 @@ function PropertyPreview({
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                   {property.transactionType && (
                     <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#1F4256] shadow-sm">
-                      {
-                        property.transactionType
-                      }
+                      {property.transactionType}
                     </span>
                   )}
 
                   {property.buildingType && (
                     <span className="rounded-full bg-[#E9FBF6]/95 px-3 py-1.5 text-xs font-bold text-[#168A70] shadow-sm">
-                      {
-                        property.buildingType
-                      }
+                      {property.buildingType}
                     </span>
                   )}
 
                   {property.propertyType && (
                     <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#1F4256] shadow-sm">
-                      {
-                        property.propertyType
-                      }
+                      {property.propertyType}
                     </span>
                   )}
                 </div>
@@ -23011,26 +22383,18 @@ function PropertyPreview({
                   <>
                     <button
                       type="button"
-                      onClick={
-                        previousImage
-                      }
+                      onClick={previousImage}
                       className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/55"
                     >
-                      <FiChevronLeft
-                        size={20}
-                      />
+                      <FiChevronLeft size={20} />
                     </button>
 
                     <button
                       type="button"
-                      onClick={
-                        nextImage
-                      }
+                      onClick={nextImage}
                       className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/55"
                     >
-                      <FiChevronRight
-                        size={20}
-                      />
+                      <FiChevronRight size={20} />
                     </button>
                   </>
                 )}
@@ -23038,45 +22402,33 @@ function PropertyPreview({
                 <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3">
                   <div className="min-w-0 text-white">
                     <p className="text-xs text-white/70">
-                      {property.propertyId ||
-                        "Property Listing"}
+                      {property.propertyId || "Property Listing"}
                     </p>
 
                     <h3 className="mt-1 truncate text-2xl font-bold sm:text-3xl">
-                      {property.title ||
-                        "Untitled Property"}
+                      {property.title || "Untitled Property"}
                     </h3>
 
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-white/75">
                       <FiMapPin />
-                      {
-                        locationText
-                      }
+                      {locationText}
                     </p>
                   </div>
 
                   <div className="shrink-0 rounded-2xl bg-black/35 px-4 py-3 text-right text-white backdrop-blur">
                     <p className="text-[9px] font-bold uppercase tracking-wide text-white/60">
-                      {isRentProperty
-                        ? "Rent"
-                        : "Listing Price"}
+                      {isRentProperty ? "Rent" : "Listing Price"}
                     </p>
 
                     <p className="mt-1 text-xl font-bold">
-                      {shortPrice(
-                        rentAmount
-                      )}
+                      {shortPrice(rentAmount)}
                     </p>
 
-                    {isRentProperty &&
-                      rentFrequency && (
-                        <p className="mt-0.5 text-[11px] font-semibold text-white/70">
-                          /{" "}
-                          {formatFrequency(
-                            rentFrequency
-                          )}
-                        </p>
-                      )}
+                    {isRentProperty && rentFrequency && (
+                      <p className="mt-0.5 text-[11px] font-semibold text-white/70">
+                        / {formatFrequency(rentFrequency)}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -23085,43 +22437,28 @@ function PropertyPreview({
                 <div
                   className={`flex gap-3 overflow-x-auto p-4 ${SCROLLBAR_HIDDEN}`}
                 >
-                  {images.map(
-                    (
-                      image,
-                      index
-                    ) => (
-                      <button
-                        type="button"
-                        key={
-                          image.url ||
-                          index
-                        }
-                        onClick={() =>
-                          setSelectedImage(
-                            index
-                          )
-                        }
-                        className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                          selectedImage ===
-                          index
-                            ? "border-[#3ED6AE]"
-                            : "border-transparent"
-                        }`}
-                      >
-                        <img
-                          src={
-                            image.url
-                          }
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
+                  {images.map((image, index) => (
+                    <button
+                      type="button"
+                      key={image.url || index}
+                      onClick={() => setSelectedImage(index)}
+                      className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                        selectedImage === index
+                          ? "border-[#3ED6AE]"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <img
+                        src={image.url}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
 
-                        <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] text-white">
-                          {index + 1}
-                        </span>
-                      </button>
-                    )
-                  )}
+                      <span className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[9px] text-white">
+                        {index + 1}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               )}
             </section>
@@ -23132,93 +22469,54 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiHome size={20} />
-                }
+                icon={<FiHome size={20} />}
                 title="Property Details"
                 subtitle="Basic details of this property."
               />
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <DetailCard
-                  label="Title"
-                  value={
-                    property.title ||
-                    "—"
-                  }
-                />
+                <DetailCard label="Title" value={property.title || "—"} />
 
                 <DetailCard
                   label="Transaction Type"
-                  value={
-                    property.transactionType ||
-                    "—"
-                  }
+                  value={property.transactionType || "—"}
                 />
 
                 <DetailCard
                   label="Building Type"
-                  value={
-                    property.buildingType ||
-                    "—"
-                  }
+                  value={property.buildingType || "—"}
                 />
 
                 <DetailCard
                   label="Property Type"
-                  value={
-                    property.propertyType ||
-                    "—"
-                  }
+                  value={property.propertyType || "—"}
                 />
 
                 <DetailCard
                   label="City"
-                  value={
-                    location.city ||
-                    property.city ||
-                    "—"
-                  }
-                  icon={
-                    <FiMapPin />
-                  }
+                  value={location.city || property.city || "—"}
+                  icon={<FiMapPin />}
                 />
 
                 <DetailCard
                   label="State"
-                  value={
-                    location.state ||
-                    property.state ||
-                    "—"
-                  }
+                  value={location.state || property.state || "—"}
                 />
 
                 <DetailCard
                   label="Country"
-                  value={
-                    location.country ||
-                    property.country ||
-                    "—"
-                  }
+                  value={location.country || property.country || "—"}
                 />
 
                 <DetailCard
                   label="Locality"
-                  value={
-                    location.locality ||
-                    property.locality ||
-                    "—"
-                  }
+                  value={location.locality || property.locality || "—"}
                 />
 
                 <div className="sm:col-span-2 lg:col-span-4">
                   <DetailCard
                     label="Address"
-                    value={
-                      location.address ||
-                      property.address ||
-                      "—"
-                    }
+                    value={location.address || property.address || "—"}
                   />
                 </div>
               </div>
@@ -23230,149 +22528,100 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiDollarSign
-                    size={20}
-                  />
-                }
+                icon={<FiDollarSign size={20} />}
                 title="Pricing & Commercial Details"
                 subtitle="Rent, maintenance and security deposit information."
               />
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
                 {isRentProperty ? (
                   <>
                     <DetailCard
                       label="Rent Amount"
-                      value={money(
-                        rentAmount
-                      )}
-                      icon={
-                        <FiDollarSign />
-                      }
+                      value={money(rentAmount)}
+                      icon={<FiDollarSign />}
                     />
 
                     <DetailCard
                       label="Frequency"
-                      value={
-                        formatFrequency(
-                          rentFrequency
-                        ) || "—"
-                      }
+                      value={formatFrequency(rentFrequency) || "—"}
                     />
 
                     <DetailCard
                       label="Maintenance"
-                      value={money(
-                        maintenance
-                      )}
+                      value={money(maintenance)}
                     />
 
                     <DetailCard
                       label="Security Deposit"
-                      value={
-                        securityDepositText
-                      }
+                      value={securityDepositText}
                     />
 
                     <DetailCard
                       label="Negotiable"
-                      value={normalizeBoolean(
-                        rentNegotiable
-                      )}
+                      value={normalizeBoolean(rentNegotiable)}
                     />
 
                     <DetailCard
                       label="Category"
-                      value={
-                        property.category ||
-                        "—"
-                      }
+                      value={property.category || "—"}
                     />
 
                     <DetailCard
                       label="Listing Type"
-                      value={
-                        property.listingType ||
-                        "—"
-                      }
+                      value={property.listingType || "—"}
                     />
 
                     <DetailCard
                       label="Property ID"
-                      value={
-                        property.propertyId ||
-                        "—"
-                      }
+                      value={property.propertyId || "—"}
                     />
                   </>
                 ) : (
                   <>
                     <DetailCard
                       label="Total Price"
-                      value={money(
-                        property.price
-                      )}
-                      icon={
-                        <FiDollarSign />
-                      }
+                      value={money(property.price)}
+                      icon={<FiDollarSign />}
                     />
 
                     <DetailCard
                       label="Price / Sq.Ft"
                       value={
                         property.pricePerSqft
-                          ? money(
-                              property.pricePerSqft
-                            )
+                          ? money(property.pricePerSqft)
                           : "—"
                       }
                     />
 
                     <DetailCard
                       label="Booking Amount"
-                      value={money(
-                        property.bookingAmount
-                      )}
+                      value={money(property.bookingAmount)}
                     />
 
                     <DetailCard
                       label="Maintenance"
-                      value={money(
-                        maintenance
-                      )}
+                      value={money(maintenance)}
                     />
 
                     <DetailCard
                       label="Negotiable"
-                      value={normalizeBoolean(
-                        property.negotiable
-                      )}
+                      value={normalizeBoolean(property.negotiable)}
                     />
 
                     <DetailCard
                       label="Transaction Type"
-                      value={
-                        property.transactionType ||
-                        "—"
-                      }
+                      value={property.transactionType || "—"}
                     />
 
                     <DetailCard
                       label="Category"
-                      value={
-                        property.category ||
-                        "—"
-                      }
+                      value={property.category || "—"}
                     />
 
                     <DetailCard
                       label="Property ID"
-                      value={
-                        property.propertyId ||
-                        "—"
-                      }
+                      value={property.propertyId || "—"}
                     />
                   </>
                 )}
@@ -23385,88 +22634,56 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiMaximize2
-                    size={20}
-                  />
-                }
+                icon={<FiMaximize2 size={20} />}
                 title="Area, BHK & Availability"
                 subtitle="Property size, occupancy and availability information."
               />
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <DetailCard label="BHK" value={bhk} />
 
-                <DetailCard
-                  label="BHK"
-                  value={bhk}
-                />
-
-                <DetailCard
-                  label="Bedrooms"
-                  value={
-                    displayBedrooms
-                  }
-                />
+                <DetailCard label="Bedrooms" value={displayBedrooms} />
 
                 <DetailCard
                   label="Availability"
-                  value={
-                    availability.availableFrom ||
-                    "—"
-                  }
+                  value={availability.availableFrom || "—"}
                 />
 
                 {availability.availableDate && (
                   <DetailCard
                     label="Available Date"
                     value={new Date(
-                      availability.availableDate
-                    ).toLocaleDateString(
-                      "en-IN"
-                    )}
+                      availability.availableDate,
+                    ).toLocaleDateString("en-IN")}
                   />
                 )}
 
-                {areaDetails.map(
-                  (area, index) => (
-                    <DetailCard
-                      key={`area-${index}`}
-                      label={
-                        area.type ||
-                        "Area"
-                      }
-                      value={
-                        hasValue(
-                          area.value
-                        )
-                          ? `${area.value} ${
-                              area.unit ||
-                              ""
-                            }`
-                          : "—"
-                      }
-                    />
-                  )
-                )}
+                {areaDetails.map((area, index) => (
+                  <DetailCard
+                    key={`area-${index}`}
+                    label={area.type || "Area"}
+                    value={
+                      hasValue(area.value)
+                        ? `${area.value} ${area.unit || ""}`
+                        : "—"
+                    }
+                  />
+                ))}
 
-                {property.propertySize &&
-                  areaDetails.length ===
-                    0 && (
-                    <DetailCard
-                      label="Property Size"
-                      value={`${property.propertySize} ${
-                        property.sizeUnit ||
-                        ""
-                      }`}
-                    />
-                  )}
+                {property.propertySize && areaDetails.length === 0 && (
+                  <DetailCard
+                    label="Property Size"
+                    value={`${property.propertySize} ${
+                      property.sizeUnit || ""
+                    }`}
+                  />
+                )}
 
                 {property.superBuiltupArea && (
                   <DetailCard
                     label="Super Built-up Area"
                     value={`${property.superBuiltupArea} ${
-                      property.sizeUnit ||
-                      ""
+                      property.sizeUnit || ""
                     }`}
                   />
                 )}
@@ -23474,10 +22691,7 @@ function PropertyPreview({
                 {property.carpetArea && (
                   <DetailCard
                     label="Carpet Area"
-                    value={`${property.carpetArea} ${
-                      property.sizeUnit ||
-                      ""
-                    }`}
+                    value={`${property.carpetArea} ${property.sizeUnit || ""}`}
                   />
                 )}
               </div>
@@ -23490,21 +22704,15 @@ function PropertyPreview({
             {suitedFor.length > 0 && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiUser size={20} />
-                  }
+                  icon={<FiUser size={20} />}
                   title="Suited For"
                   subtitle="Target occupants selected for this property."
                 />
 
                 <div className="flex flex-wrap gap-2">
-                  {suitedFor.map(
-                    (item, index) => (
-                      <Pill key={index}>
-                        {item}
-                      </Pill>
-                    )
-                  )}
+                  {suitedFor.map((item, index) => (
+                    <Pill key={index}>{item}</Pill>
+                  ))}
                 </div>
               </section>
             )}
@@ -23515,108 +22723,59 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiNavigation
-                    size={20}
-                  />
-                }
+                icon={<FiNavigation size={20} />}
                 title="Location Details"
                 subtitle="Property location and address information."
               />
 
               <div className="grid gap-4 lg:grid-cols-2">
-
                 <div className="grid gap-3 sm:grid-cols-2">
                   <DetailCard
                     label="City"
-                    value={
-                      location.city ||
-                      property.city ||
-                      "—"
-                    }
-                    icon={
-                      <FiMapPin />
-                    }
+                    value={location.city || property.city || "—"}
+                    icon={<FiMapPin />}
                   />
 
                   <DetailCard
                     label="State"
-                    value={
-                      location.state ||
-                      property.state ||
-                      "—"
-                    }
+                    value={location.state || property.state || "—"}
                   />
 
                   <DetailCard
                     label="Country"
-                    value={
-                      location.country ||
-                      property.country ||
-                      "—"
-                    }
+                    value={location.country || property.country || "—"}
                   />
 
                   <DetailCard
                     label="Locality"
-                    value={
-                      location.locality ||
-                      property.locality ||
-                      "—"
-                    }
+                    value={location.locality || property.locality || "—"}
                   />
 
-                  <DetailCard
-                    label="Society"
-                    value={
-                      location.society ||
-                      "—"
-                    }
-                  />
+                  <DetailCard label="Society" value={location.society || "—"} />
 
                   <DetailCard
                     label="PIN Code"
-                    value={
-                      location.pinCode ||
-                      property.pinCode ||
-                      "—"
-                    }
+                    value={location.pinCode || property.pinCode || "—"}
                   />
 
                   <div className="sm:col-span-2">
                     <DetailCard
                       label="Full Address"
-                      value={
-                        location.address ||
-                        property.address ||
-                        "—"
-                      }
+                      value={location.address || property.address || "—"}
                     />
                   </div>
 
-                  {hasValue(
-                    location.latitude ??
-                      property.latitude
-                  ) && (
+                  {hasValue(location.latitude ?? property.latitude) && (
                     <DetailCard
                       label="Latitude"
-                      value={
-                        location.latitude ??
-                        property.latitude
-                      }
+                      value={location.latitude ?? property.latitude}
                     />
                   )}
 
-                  {hasValue(
-                    location.longitude ??
-                      property.longitude
-                  ) && (
+                  {hasValue(location.longitude ?? property.longitude) && (
                     <DetailCard
                       label="Longitude"
-                      value={
-                        location.longitude ??
-                        property.longitude
-                      }
+                      value={location.longitude ?? property.longitude}
                     />
                   )}
                 </div>
@@ -23652,22 +22811,21 @@ function PropertyPreview({
                   )}
                 </div> */}
                 <div className="overflow-hidden rounded-2xl border border-[#DDE7EA] bg-[#EEF3F5]">
-  {property.latitude &&
-  property.longitude ? (
-    <iframe
-      title="Property location"
-      width="100%"
-      height="100%"
-      className="min-h-[300px] w-full border-0"
-      loading="lazy"
-      src={`https://maps.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
-    />
-  ) : (
-    <div className="flex min-h-[300px] items-center justify-center text-sm text-[#8197A2]">
-      Location map not available
-    </div>
-  )}
-</div>
+                  {property.latitude && property.longitude ? (
+                    <iframe
+                      title="Property location"
+                      width="100%"
+                      height="100%"
+                      className="min-h-[300px] w-full border-0"
+                      loading="lazy"
+                      src={`https://maps.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
+                    />
+                  ) : (
+                    <div className="flex min-h-[300px] items-center justify-center text-sm text-[#8197A2]">
+                      Location map not available
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -23677,165 +22835,97 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiHome size={20} />
-                }
+                icon={<FiHome size={20} />}
                 title="Property Specifications"
                 subtitle="Room, floor, parking and property specification details."
               />
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
-                <DetailCard
-                  label="Bedrooms"
-                  value={
-                    displayBedrooms
-                  }
-                />
+                <DetailCard label="Bedrooms" value={displayBedrooms} />
 
                 <DetailCard
                   label="Bathrooms"
-                  value={
-                    hasValue(
-                      displayBathrooms
-                    )
-                      ? displayBathrooms
-                      : "—"
-                  }
+                  value={hasValue(displayBathrooms) ? displayBathrooms : "—"}
                 />
 
                 <DetailCard
                   label="Balconies"
-                  value={
-                    hasValue(
-                      displayBalconies
-                    )
-                      ? displayBalconies
-                      : "—"
-                  }
+                  value={hasValue(displayBalconies) ? displayBalconies : "—"}
                 />
 
                 <DetailCard
                   label="Parking"
-                  value={
-                    hasValue(
-                      displayParking
-                    )
-                      ? displayParking
-                      : "—"
-                  }
+                  value={hasValue(displayParking) ? displayParking : "—"}
                 />
 
                 <DetailCard
                   label="Floor No."
-                  value={
-                    hasValue(
-                      displayFloorNo
-                    )
-                      ? displayFloorNo
-                      : "—"
-                  }
+                  value={hasValue(displayFloorNo) ? displayFloorNo : "—"}
                 />
 
                 <DetailCard
                   label="Total Floors"
                   value={
-                    hasValue(
-                      displayTotalFloors
-                    )
-                      ? displayTotalFloors
-                      : "—"
+                    hasValue(displayTotalFloors) ? displayTotalFloors : "—"
                   }
                 />
 
-                <DetailCard
-                  label="Facing"
-                  value={
-                    displayFacing || "—"
-                  }
-                />
+                <DetailCard label="Facing" value={displayFacing || "—"} />
 
                 <DetailCard
                   label="Furnishing"
-                  value={
-                    property.furnishing ||
-                    "—"
-                  }
+                  value={property.furnishing || "—"}
                 />
 
-                {hasValue(
-                  specifications.coveredParking
-                ) && (
+                {hasValue(specifications.coveredParking) && (
                   <DetailCard
                     label="Covered Parking"
-                    value={
-                      specifications.coveredParking
-                    }
+                    value={specifications.coveredParking}
                   />
                 )}
 
-                {hasValue(
-                  specifications.openParking
-                ) && (
+                {hasValue(specifications.openParking) && (
                   <DetailCard
                     label="Open Parking"
-                    value={
-                      specifications.openParking
-                    }
+                    value={specifications.openParking}
                   />
                 )}
 
-                {hasValue(
-                  specifications.powerBackup
-                ) && (
+                {hasValue(specifications.powerBackup) && (
                   <DetailCard
                     label="Power Backup"
-                    value={normalizeBoolean(
-                      specifications.powerBackup
-                    )}
+                    value={normalizeBoolean(specifications.powerBackup)}
                   />
                 )}
 
-                {hasValue(
-                  specifications.liftAvailable
-                ) && (
+                {hasValue(specifications.liftAvailable) && (
                   <DetailCard
                     label="Lift Available"
-                    value={normalizeBoolean(
-                      specifications.liftAvailable
-                    )}
+                    value={normalizeBoolean(specifications.liftAvailable)}
                   />
                 )}
 
                 {specifications.view && (
-                  <DetailCard
-                    label="View"
-                    value={
-                      specifications.view
-                    }
-                  />
+                  <DetailCard label="View" value={specifications.view} />
                 )}
 
                 {waterSources.length > 0 && (
                   <DetailCard
                     label="Water Sources"
-                    value={waterSources.join(
-                      ", "
-                    )}
+                    value={waterSources.join(", ")}
                   />
                 )}
 
-                {!keepUnitNoPrivate &&
-                  hasConnectingRoadWidth && (
-                    <DetailCard
-                      label="Connecting Road Width"
-                      value={`${connectingRoadWidth.value}${
-                        connectingRoadWidth.unit
-                          ? ` ${connectingRoadWidth.unit}`
-                          : ""
-                      }`}
-                    />
-                  )}
+                {!keepUnitNoPrivate && hasConnectingRoadWidth && (
+                  <DetailCard
+                    label="Connecting Road Width"
+                    value={`${connectingRoadWidth.value}${
+                      connectingRoadWidth.unit
+                        ? ` ${connectingRoadWidth.unit}`
+                        : ""
+                    }`}
+                  />
+                )}
               </div>
             </section>
 
@@ -23846,23 +22936,15 @@ function PropertyPreview({
             {locationAdvantages.length > 0 && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiMapPin size={20} />
-                  }
+                  icon={<FiMapPin size={20} />}
                   title="Location Advantages"
                   subtitle="Advantages and nearby facilities associated with the property."
                 />
 
                 <div className="flex flex-wrap gap-2">
-                  {locationAdvantages.map(
-                    (item, index) => (
-                      <Pill
-                        key={index}
-                      >
-                        {item}
-                      </Pill>
-                    )
-                  )}
+                  {locationAdvantages.map((item, index) => (
+                    <Pill key={index}>{item}</Pill>
+                  ))}
                 </div>
               </section>
             )}
@@ -23874,21 +22956,15 @@ function PropertyPreview({
             {additionalSpaces.length > 0 && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiGrid size={20} />
-                  }
+                  icon={<FiGrid size={20} />}
                   title="Additional Spaces"
                   subtitle="Additional usable spaces available with the property."
                 />
 
                 <div className="flex flex-wrap gap-2">
-                  {additionalSpaces.map(
-                    (space, index) => (
-                      <Pill key={index}>
-                        {space}
-                      </Pill>
-                    )
-                  )}
+                  {additionalSpaces.map((space, index) => (
+                    <Pill key={index}>{space}</Pill>
+                  ))}
                 </div>
               </section>
             )}
@@ -23899,11 +22975,7 @@ function PropertyPreview({
 
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
-                icon={
-                  <FiCheckCircle
-                    size={20}
-                  />
-                }
+                icon={<FiCheckCircle size={20} />}
                 title="Amenities & Property Tags"
                 subtitle="Amenities, highlights and important property features."
               />
@@ -23917,9 +22989,7 @@ function PropertyPreview({
 
                   <DetailCard
                     label="Furnishing Type"
-                    value={
-                      property.furnishing
-                    }
+                    value={property.furnishing}
                   />
                 </div>
               )}
@@ -23932,21 +23002,12 @@ function PropertyPreview({
 
                 {amenities.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {amenities.map(
-                      (
-                        amenity,
-                        index
-                      ) => (
-                        <Pill key={index}>
-                          {amenity}
-                        </Pill>
-                      )
-                    )}
+                    {amenities.map((amenity, index) => (
+                      <Pill key={index}>{amenity}</Pill>
+                    ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-[#8197A2]">
-                    No amenities added.
-                  </p>
+                  <p className="text-sm text-[#8197A2]">No amenities added.</p>
                 )}
               </div>
 
@@ -23958,33 +23019,24 @@ function PropertyPreview({
 
                 {propertyHighlights.length > 0 ? (
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {propertyHighlights.map(
-                      (
-                        highlight,
-                        index
-                      ) => (
-                        <div
-                          key={index}
-                          className="rounded-2xl border border-[#3ED6AE]/40 bg-[#E9FBF6] p-4"
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#168A70]">
-                              <FiCheckCircle
-                                size={17}
-                              />
-                            </div>
+                    {propertyHighlights.map((highlight, index) => (
+                      <div
+                        key={index}
+                        className="rounded-2xl border border-[#3ED6AE]/40 bg-[#E9FBF6] p-4"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#168A70]">
+                            <FiCheckCircle size={17} />
+                          </div>
 
-                            <div>
-                              <p className="text-sm font-extrabold leading-5 text-[#168A70]">
-                                {
-                                  highlight
-                                }
-                              </p>
-                            </div>
+                          <div>
+                            <p className="text-sm font-extrabold leading-5 text-[#168A70]">
+                              {highlight}
+                            </p>
                           </div>
                         </div>
-                      )
-                    )}
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <p className="text-sm text-[#8197A2]">
@@ -24001,16 +23053,9 @@ function PropertyPreview({
                   </p>
 
                   <div className="flex flex-wrap gap-2">
-                    {additionalSpaces.map(
-                      (
-                        space,
-                        index
-                      ) => (
-                        <Pill key={index}>
-                          {space}
-                        </Pill>
-                      )
-                    )}
+                    {additionalSpaces.map((space, index) => (
+                      <Pill key={index}>{space}</Pill>
+                    ))}
                   </div>
                 </div>
               )}
@@ -24022,142 +23067,84 @@ function PropertyPreview({
                 </p>
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
                   <DetailCard
                     label="Bathrooms"
-                    value={
-                      hasValue(
-                        displayBathrooms
-                      )
-                        ? displayBathrooms
-                        : "—"
-                    }
+                    value={hasValue(displayBathrooms) ? displayBathrooms : "—"}
                   />
 
                   <DetailCard
                     label="Balconies"
-                    value={
-                      hasValue(
-                        displayBalconies
-                      )
-                        ? displayBalconies
-                        : "—"
-                    }
+                    value={hasValue(displayBalconies) ? displayBalconies : "—"}
                   />
 
                   <DetailCard
                     label="Parking"
-                    value={
-                      hasValue(
-                        displayParking
-                      )
-                        ? displayParking
-                        : "—"
-                    }
+                    value={hasValue(displayParking) ? displayParking : "—"}
                   />
 
                   <DetailCard
                     label="Floor No."
-                    value={
-                      hasValue(
-                        displayFloorNo
-                      )
-                        ? displayFloorNo
-                        : "—"
-                    }
+                    value={hasValue(displayFloorNo) ? displayFloorNo : "—"}
                   />
 
                   <DetailCard
                     label="Total Floors"
                     value={
-                      hasValue(
-                        displayTotalFloors
-                      )
-                        ? displayTotalFloors
-                        : "—"
+                      hasValue(displayTotalFloors) ? displayTotalFloors : "—"
                     }
                   />
 
-                  <DetailCard
-                    label="Facing"
-                    value={
-                      displayFacing || "—"
-                    }
-                  />
+                  <DetailCard label="Facing" value={displayFacing || "—"} />
 
-                  {hasValue(
-                    specifications.coveredParking
-                  ) && (
+                  {hasValue(specifications.coveredParking) && (
                     <DetailCard
                       label="Covered Parking"
-                      value={
-                        specifications.coveredParking
-                      }
+                      value={specifications.coveredParking}
                     />
                   )}
 
-                  {hasValue(
-                    specifications.openParking
-                  ) && (
+                  {hasValue(specifications.openParking) && (
                     <DetailCard
                       label="Open Parking"
-                      value={
-                        specifications.openParking
-                      }
+                      value={specifications.openParking}
                     />
                   )}
 
-                  {hasValue(
-                    specifications.powerBackup
-                  ) && (
+                  {hasValue(specifications.powerBackup) && (
                     <DetailCard
                       label="Power Backup"
-                      value={normalizeBoolean(
-                        specifications.powerBackup
-                      )}
+                      value={normalizeBoolean(specifications.powerBackup)}
                     />
                   )}
 
-                  {hasValue(
-                    specifications.liftAvailable
-                  ) && (
+                  {hasValue(specifications.liftAvailable) && (
                     <DetailCard
                       label="Lift Available"
-                      value={normalizeBoolean(
-                        specifications.liftAvailable
-                      )}
+                      value={normalizeBoolean(specifications.liftAvailable)}
                     />
                   )}
 
                   {specifications.view && (
-                    <DetailCard
-                      label="View"
-                      value={
-                        specifications.view
-                      }
-                    />
+                    <DetailCard label="View" value={specifications.view} />
                   )}
 
                   {waterSources.length > 0 && (
                     <DetailCard
                       label="Water Sources"
-                      value={waterSources.join(
-                        ", "
-                      )}
+                      value={waterSources.join(", ")}
                     />
                   )}
 
-                  {!keepUnitNoPrivate &&
-                    hasConnectingRoadWidth && (
-                      <DetailCard
-                        label="Connecting Road Width"
-                        value={`${connectingRoadWidth.value}${
-                          connectingRoadWidth.unit
-                            ? ` ${connectingRoadWidth.unit}`
-                            : ""
-                        }`}
-                      />
-                    )}
+                  {!keepUnitNoPrivate && hasConnectingRoadWidth && (
+                    <DetailCard
+                      label="Connecting Road Width"
+                      value={`${connectingRoadWidth.value}${
+                        connectingRoadWidth.unit
+                          ? ` ${connectingRoadWidth.unit}`
+                          : ""
+                      }`}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -24169,21 +23156,14 @@ function PropertyPreview({
 
                 {tags.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {tags.map(
-                      (tag, index) => (
-                        <Pill
-                          key={index}
-                          type="tag"
-                        >
-                          #{tag}
-                        </Pill>
-                      )
-                    )}
+                    {tags.map((tag, index) => (
+                      <Pill key={index} type="tag">
+                        #{tag}
+                      </Pill>
+                    ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-[#8197A2]">
-                    No tags added.
-                  </p>
+                  <p className="text-sm text-[#8197A2]">No tags added.</p>
                 )}
               </div>
             </section>
@@ -24193,34 +23173,21 @@ function PropertyPreview({
                 SHOW ONLY WHEN VALUES EXIST
             ================================================= */}
 
-            {(projectName ||
-              developerName) && (
+            {(projectName || developerName) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiGrid size={20} />
-                  }
+                  icon={<FiGrid size={20} />}
                   title="Project Information"
                   subtitle="Project and developer information."
                 />
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   {projectName && (
-                    <DetailCard
-                      label="Project Name"
-                      value={
-                        projectName
-                      }
-                    />
+                    <DetailCard label="Project Name" value={projectName} />
                   )}
 
                   {developerName && (
-                    <DetailCard
-                      label="Developer Name"
-                      value={
-                        developerName
-                      }
-                    />
+                    <DetailCard label="Developer Name" value={developerName} />
                   )}
                 </div>
               </section>
@@ -24230,15 +23197,10 @@ function PropertyPreview({
                 DESCRIPTION
             ================================================= */}
 
-            {(property.oneLineDescription ||
-              property.description) && (
+            {(property.oneLineDescription || property.description) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiFileText
-                      size={20}
-                    />
-                  }
+                  icon={<FiFileText size={20} />}
                   title="Property Description"
                   subtitle="Property description and overview."
                 />
@@ -24250,9 +23212,7 @@ function PropertyPreview({
                     </p>
 
                     <p className="mt-2 text-sm font-bold leading-6 text-[#1F4256]">
-                      {
-                        property.oneLineDescription
-                      }
+                      {property.oneLineDescription}
                     </p>
                   </div>
                 )}
@@ -24264,9 +23224,7 @@ function PropertyPreview({
                     </p>
 
                     <p className="mt-2 whitespace-pre-line text-sm leading-7 text-[#536779]">
-                      {
-                        property.description
-                      }
+                      {property.description}
                     </p>
                   </div>
                 )}
@@ -24283,11 +23241,7 @@ function PropertyPreview({
               property.videoLink) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiVideo
-                      size={20}
-                    />
-                  }
+                  icon={<FiVideo size={20} />}
                   title="Property Video / Walkthrough"
                   subtitle="Property videos uploaded or linked with this listing."
                 />
@@ -24295,9 +23249,7 @@ function PropertyPreview({
                 {uploadedVideoUrl && (
                   <div className="overflow-hidden rounded-2xl bg-black">
                     <video
-                      src={
-                        uploadedVideoUrl
-                      }
+                      src={uploadedVideoUrl}
                       controls
                       playsInline
                       preload="metadata"
@@ -24306,61 +23258,44 @@ function PropertyPreview({
                   </div>
                 )}
 
-                {!uploadedVideoUrl &&
-                  videos.length > 0 && (
-                    <div className="space-y-4">
-                      {videos.map(
-                        (videoItem, index) => (
-                          <div
-                            key={
-                              videoItem._id ||
-                              videoItem.url ||
-                              index
-                            }
-                            className="overflow-hidden rounded-2xl bg-black"
-                          >
-                            <video
-                              src={
-                                videoItem.url
-                              }
-                              controls
-                              playsInline
-                              preload="metadata"
-                              className="max-h-[560px] w-full"
-                            />
-                          </div>
-                        )
-                      )}
-                    </div>
-                  )}
+                {!uploadedVideoUrl && videos.length > 0 && (
+                  <div className="space-y-4">
+                    {videos.map((videoItem, index) => (
+                      <div
+                        key={videoItem._id || videoItem.url || index}
+                        className="overflow-hidden rounded-2xl bg-black"
+                      >
+                        <video
+                          src={videoItem.url}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="max-h-[560px] w-full"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-                {!uploadedVideoUrl &&
-                  videos.length === 0 &&
-                  youtubeEmbed && (
-                    <div className="aspect-video overflow-hidden rounded-2xl bg-black">
-                      <iframe
-                        src={
-                          youtubeEmbed
-                        }
-                        title="Property walkthrough"
-                        className="h-full w-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                  )}
+                {!uploadedVideoUrl && videos.length === 0 && youtubeEmbed && (
+                  <div className="aspect-video overflow-hidden rounded-2xl bg-black">
+                    <iframe
+                      src={youtubeEmbed}
+                      title="Property walkthrough"
+                      className="h-full w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                )}
 
                 {!uploadedVideoUrl &&
                   videos.length === 0 &&
                   !youtubeEmbed &&
                   property.videoLink &&
-                  isDirectVideo(
-                    property.videoLink
-                  ) && (
+                  isDirectVideo(property.videoLink) && (
                     <video
-                      src={
-                        property.videoLink
-                      }
+                      src={property.videoLink}
                       controls
                       playsInline
                       className="max-h-[560px] w-full rounded-2xl bg-black"
@@ -24371,21 +23306,14 @@ function PropertyPreview({
                   videos.length === 0 &&
                   !youtubeEmbed &&
                   property.videoLink &&
-                  !isDirectVideo(
-                    property.videoLink
-                  ) && (
+                  !isDirectVideo(property.videoLink) && (
                     <a
-                      href={
-                        property.videoLink
-                      }
+                      href={property.videoLink}
                       target="_blank"
                       rel="noreferrer"
                       className="flex items-center justify-between rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-5 text-sm font-bold text-[#1F4256] transition hover:border-[#3ED6AE]"
                     >
-                      <span>
-                        Open Property
-                        Walkthrough
-                      </span>
+                      <span>Open Property Walkthrough</span>
 
                       <FiVideo />
                     </a>
@@ -24397,34 +23325,21 @@ function PropertyPreview({
                 DOCUMENTS
             ================================================= */}
 
-            {(floorPlanUrl ||
-              reraUrl ||
-              property.documents?.length) && (
+            {(floorPlanUrl || reraUrl || property.documents?.length) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiFileText
-                      size={20}
-                    />
-                  }
+                  icon={<FiFileText size={20} />}
                   title="Property Documents"
                   subtitle="Documents associated with this property."
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
                   {floorPlanUrl && (
                     <button
                       type="button"
-                      disabled={
-                        downloadingDoc ===
-                        "Floor_Plan"
-                      }
+                      disabled={downloadingDoc === "Floor_Plan"}
                       onClick={() =>
-                        downloadDocument(
-                          floorPlanUrl,
-                          "Floor_Plan"
-                        )
+                        downloadDocument(floorPlanUrl, "Floor_Plan")
                       }
                       className="flex items-center justify-between gap-4 rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-5 text-left transition hover:border-[#3ED6AE] hover:bg-[#F4FCFA] disabled:opacity-60"
                     >
@@ -24434,13 +23349,10 @@ function PropertyPreview({
                         </div>
 
                         <div>
-                          <p className="font-bold text-[#1F4256]">
-                            Floor Plan
-                          </p>
+                          <p className="font-bold text-[#1F4256]">Floor Plan</p>
 
                           <p className="mt-1 text-xs text-[#8197A2]">
-                            {downloadingDoc ===
-                            "Floor_Plan"
+                            {downloadingDoc === "Floor_Plan"
                               ? "Downloading..."
                               : "Click to download"}
                           </p>
@@ -24454,15 +23366,9 @@ function PropertyPreview({
                   {reraUrl && (
                     <button
                       type="button"
-                      disabled={
-                        downloadingDoc ===
-                        "RERA_Certificate"
-                      }
+                      disabled={downloadingDoc === "RERA_Certificate"}
                       onClick={() =>
-                        downloadDocument(
-                          reraUrl,
-                          "RERA_Certificate"
-                        )
+                        downloadDocument(reraUrl, "RERA_Certificate")
                       }
                       className="flex items-center justify-between gap-4 rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-5 text-left transition hover:border-[#3ED6AE] hover:bg-[#F4FCFA] disabled:opacity-60"
                     >
@@ -24477,8 +23383,7 @@ function PropertyPreview({
                           </p>
 
                           <p className="mt-1 text-xs text-[#8197A2]">
-                            {downloadingDoc ===
-                            "RERA_Certificate"
+                            {downloadingDoc === "RERA_Certificate"
                               ? "Downloading..."
                               : "Click to download"}
                           </p>
@@ -24489,96 +23394,117 @@ function PropertyPreview({
                     </button>
                   )}
 
-                  {Array.isArray(
-                    property.documents
-                  ) &&
-                    property.documents.map(
-                      (
-                        documentItem,
-                        index
-                      ) => (
-                        <button
-                          type="button"
-                          key={
-                            documentItem._id ||
-                            documentItem.url ||
-                            index
-                          }
-                          disabled={
-                            downloadingDoc ===
-                            `Document_${index}`
-                          }
-                          onClick={() =>
-                            downloadDocument(
-                              documentItem.url,
-                              `Document_${index + 1}`
-                            )
-                          }
-                          className="flex items-center justify-between gap-4 rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-5 text-left transition hover:border-[#3ED6AE] hover:bg-[#F4FCFA] disabled:opacity-60"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-[#1F4256]">
-                              <FiFileText />
-                            </div>
-
-                            <div className="min-w-0">
-                              <p className="truncate font-bold text-[#1F4256]">
-                                {
-                                  documentItem.name ||
-                                    `Document ${
-                                      index + 1
-                                    }`
-                                }
-                              </p>
-
-                              <p className="mt-1 text-xs text-[#8197A2]">
-                                {downloadingDoc ===
-                                `Document_${index}`
-                                  ? "Downloading..."
-                                  : documentItem.mimeType ||
-                                    "Document"}
-                              </p>
-                            </div>
+                  {Array.isArray(property.documents) &&
+                    property.documents.map((documentItem, index) => (
+                      <button
+                        type="button"
+                        key={documentItem._id || documentItem.url || index}
+                        disabled={downloadingDoc === `Document_${index}`}
+                        onClick={() =>
+                          downloadDocument(
+                            documentItem.url,
+                            `Document_${index + 1}`,
+                          )
+                        }
+                        className="flex items-center justify-between gap-4 rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-5 text-left transition hover:border-[#3ED6AE] hover:bg-[#F4FCFA] disabled:opacity-60"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-[#1F4256]">
+                            <FiFileText />
                           </div>
 
-                          <FiUpload className="rotate-180 shrink-0 text-[#168A70]" />
-                        </button>
-                      )
-                    )}
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-[#1F4256]">
+                              {documentItem.name || `Document ${index + 1}`}
+                            </p>
+
+                            <p className="mt-1 text-xs text-[#8197A2]">
+                              {downloadingDoc === `Document_${index}`
+                                ? "Downloading..."
+                                : documentItem.mimeType || "Document"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <FiUpload className="rotate-180 shrink-0 text-[#168A70]" />
+                      </button>
+                    ))}
                 </div>
               </section>
             )}
 
-            <PropertyReviewsPanel propertyId={property._id || property.id} isOpen={open} />
+            <PropertyReviewsPanel
+              propertyId={property._id || property.id}
+              isOpen={open}
+            />
 
             {/* =================================================
                 FINAL REVIEW NOTES & STATUS HISTORY
             ================================================= */}
             {(property.review?.notes || property.statusHistory?.length > 0) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-                <SectionHeading icon={<FiClock size={20} />} title="Review Notes & Status History" subtitle="Admin review remarks and property status updates." />
+                <SectionHeading
+                  icon={<FiClock size={20} />}
+                  title="Review Notes & Status History"
+                  subtitle="Admin review remarks and property status updates."
+                />
                 {property.review?.notes && (
                   <div className="mb-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Final Review Notes</p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#29485A]">{property.review.notes}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                      Final Review Notes
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#29485A]">
+                      {property.review.notes}
+                    </p>
                     <p className="mt-2 text-[10px] text-[#78909C]">
-                      {property.review.reviewedBy?.name || "Admin"} · {property.review.reviewedAt ? new Date(property.review.reviewedAt).toLocaleString("en-IN") : ""}
+                      {property.review.reviewedBy?.name || "Admin"} ·{" "}
+                      {property.review.reviewedAt
+                        ? new Date(property.review.reviewedAt).toLocaleString(
+                            "en-IN",
+                          )
+                        : ""}
                     </p>
                   </div>
                 )}
-                {Array.isArray(property.statusHistory) && property.statusHistory.length > 0 && (
-                  <div className="space-y-3">
-                    {[...property.statusHistory].reverse().map((entry, index) => (
-                      <div key={`${entry.status || "status"}-${entry.updatedAt || index}-${index}`} className="flex gap-3 border-l-2 border-[#DCE8E9] pl-4">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-[#173247]">{formatStatus(entry.status)} <span className="font-normal text-[#91A2AC]">· {entry.updatedAt ? new Date(entry.updatedAt).toLocaleString("en-IN") : ""}</span></p>
-                          {(entry.updatedBy?.name || entry.updatedBy?.role) && <p className="mt-1 text-[10px] text-[#80929D]">{entry.updatedBy?.name || "Admin"} · {entry.updatedBy?.role || ""}</p>}
-                          {entry.remarks && <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[#526A78]">{entry.remarks}</p>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {Array.isArray(property.statusHistory) &&
+                  property.statusHistory.length > 0 && (
+                    <div className="space-y-3">
+                      {[...property.statusHistory]
+                        .reverse()
+                        .map((entry, index) => (
+                          <div
+                            key={`${entry.status || "status"}-${entry.updatedAt || index}-${index}`}
+                            className="flex gap-3 border-l-2 border-[#DCE8E9] pl-4"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-[#173247]">
+                                {formatStatus(entry.status)}{" "}
+                                <span className="font-normal text-[#91A2AC]">
+                                  ·{" "}
+                                  {entry.updatedAt
+                                    ? new Date(entry.updatedAt).toLocaleString(
+                                        "en-IN",
+                                      )
+                                    : ""}
+                                </span>
+                              </p>
+                              {(entry.updatedBy?.name ||
+                                entry.updatedBy?.role) && (
+                                <p className="mt-1 text-[10px] text-[#80929D]">
+                                  {entry.updatedBy?.name || "Admin"} ·{" "}
+                                  {entry.updatedBy?.role || ""}
+                                </p>
+                              )}
+                              {entry.remarks && (
+                                <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[#526A78]">
+                                  {entry.remarks}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
               </section>
             )}
 
@@ -24586,54 +23512,76 @@ function PropertyPreview({
                 CREATOR
             ================================================= */}
 
-            {(property.addedBy ||
-              property.createdBy) && (
+            {(property.addedBy || property.createdBy) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
-                  icon={
-                    <FiUser size={20} />
-                  }
+                  icon={<FiUser size={20} />}
                   title="Property Creator"
                   subtitle="Information about who added this property."
                 />
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
                   <div className="rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">Created By</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">
+                      Created By
+                    </p>
                     <button
                       type="button"
                       onClick={() => {
-                        const role = String(property.addedBy?.role || property.createdBy?.role || "").toLowerCase();
-                        const creatorId = property.addedBy?.userId || property.addedBy?.id || property.createdBy?.id;
+                        const role = String(
+                          property.addedBy?.role ||
+                            property.createdBy?.role ||
+                            "",
+                        ).toLowerCase();
+                        const creatorId =
+                          property.addedBy?.userId ||
+                          property.addedBy?.id ||
+                          property.createdBy?.id;
                         if (!creatorId) return;
-                        if (role === "partner") navigate(`/partnerdashboard?tab=management&partnerId=${encodeURIComponent(creatorId)}`);
-                        else if (role === "seller" || role === "owner") navigate(`/seller-dashboard?sellerId=${encodeURIComponent(creatorId)}`);
+                        if (role === "partner")
+                          navigate(
+                            `/partnerdashboard?tab=management&partnerId=${encodeURIComponent(creatorId)}`,
+                          );
+                        else if (role === "seller" || role === "owner")
+                          navigate(
+                            `/seller-dashboard?sellerId=${encodeURIComponent(creatorId)}`,
+                          );
                         // Admin creator is shown as a label; profile navigation is provided for partner and seller accounts.
                       }}
                       className="mt-2 block text-left text-sm font-extrabold text-[#167B68] hover:underline"
                     >
-                      {property.addedBy?.name || property.createdBy?.name || (String(property.addedBy?.role || property.createdBy?.role || "").toLowerCase() === "admin" ? "Admin" : "—")}
+                      {property.addedBy?.name ||
+                        property.createdBy?.name ||
+                        (String(
+                          property.addedBy?.role ||
+                            property.createdBy?.role ||
+                            "",
+                        ).toLowerCase() === "admin"
+                          ? "Admin"
+                          : "—")}
                     </button>
                   </div>
 
                   <DetailCard
                     label="Creator Role"
-                    value={property.addedBy?.role || property.createdBy?.role || "—"}
+                    value={
+                      property.addedBy?.role || property.createdBy?.role || "—"
+                    }
                   />
 
                   <DetailCard
                     label="Creator ID"
-                    value={property.addedBy?.userId || property.addedBy?.id || property.createdBy?.id || "—"}
+                    value={
+                      property.addedBy?.userId ||
+                      property.addedBy?.id ||
+                      property.createdBy?.id ||
+                      "—"
+                    }
                   />
 
                   <DetailCard
                     label="Status"
-                    value={
-                      formatStatus(
-                        property.status
-                      )
-                    }
+                    value={formatStatus(property.status)}
                   />
                 </div>
               </section>
@@ -24661,15 +23609,10 @@ function PropertyPreview({
   );
 }
 
-function PreviewRow({
-  label,
-  value,
-}) {
+function PreviewRow({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-[10px] text-white/55">
-        {label}
-      </span>
+      <span className="text-[10px] text-white/55">{label}</span>
       <span className="max-w-[60%] truncate text-right text-[10px] font-bold text-white">
         {value || "-"}
       </span>
@@ -24677,10 +23620,7 @@ function PreviewRow({
   );
 }
 
-function PropertyStat({
-  label,
-  value,
-}) {
+function PropertyStat({ label, value }) {
   return (
     <div className="rounded-[16px] border border-[#DCE5E9] bg-white p-4 shadow-sm">
       <p className="text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">
@@ -24693,12 +23633,7 @@ function PropertyStat({
   );
 }
 
-function InfoPanel({
-  title,
-  icon,
-  children,
-  className = "",
-}) {
+function InfoPanel({ title, icon, children, className = "" }) {
   return (
     <section
       className={`rounded-[16px] border border-[#DCE5E9] bg-white p-4 shadow-sm sm:p-5 ${className}`}
@@ -24707,9 +23642,7 @@ function InfoPanel({
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF9F4] text-[#25B98B]">
           {icon}
         </div>
-        <h3 className="text-sm font-extrabold text-[#173247]">
-          {title}
-        </h3>
+        <h3 className="text-sm font-extrabold text-[#173247]">{title}</h3>
       </div>
 
       {children}
@@ -24717,25 +23650,16 @@ function InfoPanel({
   );
 }
 
-function DetailItem({
-  label,
-  value,
-}) {
+function DetailItem({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[#E7EDF0] py-2.5 last:border-b-0">
-      <span className="text-[10px] text-[#91A2AC]">
-        {label}
-      </span>
+      <span className="text-[10px] text-[#91A2AC]">{label}</span>
       <span className="max-w-[60%] break-words text-right text-[10px] font-bold text-[#425A70]">
-        {value === 0
-          ? 0
-          : value || "-"}
+        {value === 0 ? 0 : value || "-"}
       </span>
     </div>
   );
 }
-
-
 
 // import { useEffect, useMemo, useState } from "react";
 // import {
@@ -24852,7 +23776,6 @@ function DetailItem({
 //     </span>
 //   );
 // }
-
 
 // /* =========================================================
 //    CUSTOM HOVER TOOLTIP
@@ -25802,7 +24725,7 @@ function DetailItem({
 //             </span>
 //           </div>
 
-//           {/* 
+//           {/*
 //             RESPONSIVE PROPERTY DIRECTORY
 //             - No horizontal scrollbar
 //             - Table always fits available screen width
@@ -28646,5 +27569,3 @@ function DetailItem({
 //     </div>
 //   );
 // }
-
-
