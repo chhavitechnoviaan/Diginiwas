@@ -266,7 +266,7 @@ export const getNewListings = async (req, res) => {
 //     const rows = await NewProperty.find(livePropertyFilter).select("city locality price images media.images promotions createdAt").lean();
 //     const map = new Map();
 //     for (const p of rows) {
-      const loc = propertyLocation(p);
+      // const loc = propertyLocation(p);
 //       const key = `${String(loc.city || "").toLowerCase()}|${String(loc.locality || "").toLowerCase()}`;
 //       if (!key || key === "|") continue;
 //       const item = map.get(key) || { city: loc.city, locality: loc.locality, propertyCount: 0, promotedCount: 0, sampleImage: p.images?.[0]?.url || "" };
