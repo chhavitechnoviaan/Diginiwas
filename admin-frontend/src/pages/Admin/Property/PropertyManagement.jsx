@@ -19344,7 +19344,7 @@ export default function PropertyManagement() {
               <thead>
                 <tr className="bg-[#1F3C50] text-white">
                   <th className="px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:px-3 sm:text-[10px]">
-                    <input aria-label="Select all visible properties" type="checkbox" className="mr-2" checked={paginatedProperties.length>0 && paginatedProperties.every(p=>projectSelection.includes(p._id))} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,...paginatedProperties.map(p=>p._id)])]:old.filter(id=>!paginatedProperties.some(p=>p._id===id)))}/>Property
+                    <input aria-label="Select all visible properties" type="checkbox" className="mr-2" checked={paginatedProperties.some(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified') && paginatedProperties.filter(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified').every(p=>projectSelection.includes(p._id))} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,...paginatedProperties.filter(p=>p.status==='Live'&&p.propertyVerificationStatus==='Verified').map(p=>p._id)])]:old.filter(id=>!paginatedProperties.some(p=>p._id===id)))}/>Property
                   </th>
 
                   <th className="hidden px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:table-cell sm:px-3 sm:text-[10px]">
@@ -19426,7 +19426,7 @@ export default function PropertyManagement() {
                         >
                           <td className="px-2 py-3 sm:px-3 sm:py-3.5">
                             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-<input aria-label="Select property" type="checkbox" checked={projectSelection.includes(property._id)} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,property._id])]:old.filter(id=>id!==property._id))}/>
+<input aria-label="Select property" type="checkbox" disabled={property.status!=='Live'||property.propertyVerificationStatus!=='Verified'} checked={projectSelection.includes(property._id)} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,property._id])]:old.filter(id=>id!==property._id))}/>
                               <img
                                 src={imageUrl}
                                 alt={
