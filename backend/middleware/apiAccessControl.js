@@ -84,6 +84,7 @@
 import { protect, requireAdmin } from "./authMiddleware.js";
 
 const PUBLIC_ROUTES = [
+  ["GET", /^\/home\/projects(?:\/[^/]+)?\/?$/],
   ["POST", /^\/partner-applications\/[^/]+\/onboarding-session\/?$/],
   ["GET", /^\/partner-applications\/[^/]+\/onboarding-status\/?$/],
   ["PATCH", /^\/partner-applications\/[^/]+\/onboarding-status\/?$/],

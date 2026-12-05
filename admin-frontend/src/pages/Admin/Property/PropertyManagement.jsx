@@ -18106,6 +18106,7 @@
 //   );
 // }
 
+import {AddToProject} from "./ProjectManagement";
 import PropertyReviewsPanel from "./PropertyReviewsPanel";
 import { getAvailablePartnersApi, assignPartnerToPropertyApi, unassignPartnerFromPropertyApi } from "../../../Services/partnerService";
 
@@ -18410,6 +18411,8 @@ export default function PropertyManagement() {
 
 
   const [properties, setProperties] = useState([]);
+  const [projectSelection,setProjectSelection]=useState([]);
+  const [projectModal,setProjectModal]=useState(false);
   const [loading, setLoading] = useState(true);
 
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -19036,6 +19039,8 @@ export default function PropertyManagement() {
 
   return (
     <div className="min-h-screen font-sans text-[#173247]">
+<button disabled={!projectSelection.length} className="bg-[#1F3C50] text-white rounded p-2 mb-2 disabled:opacity-50" onClick={()=>setProjectModal(true)}>Add to Project ({projectSelection.length})</button>
+{projectModal&&<AddToProject ids={projectSelection} onClose={()=>setProjectModal(false)} onDone={()=>{setProjectModal(false);setProjectSelection([]);Swal.fire("Success","Properties added to project","success");}}/>}
       <div className="mx-auto w-full max-w-[1500px] px-1 py-2 sm:px-1 lg:px-1">
         {/* ================= DIGINIWAS HEADER ================= */}
         <section className="relative mb-3 overflow-hidden rounded-[20px] bg-[#1F3C50] px-5 py-5 shadow-sm md:px-7">
@@ -19339,7 +19344,7 @@ export default function PropertyManagement() {
               <thead>
                 <tr className="bg-[#1F3C50] text-white">
                   <th className="px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:px-3 sm:text-[10px]">
-                    Property
+                    <input aria-label="Select all visible properties" type="checkbox" className="mr-2" checked={paginatedProperties.length>0 && paginatedProperties.every(p=>projectSelection.includes(p._id))} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,...paginatedProperties.map(p=>p._id)])]:old.filter(id=>!paginatedProperties.some(p=>p._id===id)))}/>Property
                   </th>
 
                   <th className="hidden px-2 py-3.5 text-left text-[10px] font-bold uppercase tracking-[0.08em] text-white sm:table-cell sm:px-3 sm:text-[10px]">
@@ -19421,6 +19426,7 @@ export default function PropertyManagement() {
                         >
                           <td className="px-2 py-3 sm:px-3 sm:py-3.5">
                             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+<input aria-label="Select property" type="checkbox" checked={projectSelection.includes(property._id)} onChange={e=>setProjectSelection(old=>e.target.checked?[...new Set([...old,property._id])]:old.filter(id=>id!==property._id))}/>
                               <img
                                 src={imageUrl}
                                 alt={

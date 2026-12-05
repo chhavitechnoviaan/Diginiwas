@@ -1,3 +1,4 @@
+import ProjectManagement from "./pages/Admin/Property/ProjectManagement";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./layout/login";
@@ -49,6 +50,7 @@ function App() {
             <Route path="/notifications" element={<Notifications />} />
 
             {/* PROPERTY */}
+            <Route path="/project-management" element={<ProjectManagement />} />
             <Route
               path="/property-management"
               element={<PropertyManagement />}

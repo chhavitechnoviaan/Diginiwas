@@ -1,3 +1,4 @@
+import { publicProjects } from "../../services/projectService.js";
 import { normalizePropertyImages, propertyImageUrl } from "../../utils/propertyImages.js";
 import HeroSection from "../../models/HeroSection.js";
 import NewProperty from "../../models/NewProperty.js";
@@ -531,6 +532,7 @@ export const getHomeFeed = async (req, res) => {
     }));
     return ok(res, {
       location,
+      projects: await publicProjects().catch(error => { console.error("Project feed unavailable", error); return []; }),
       banners: [...heroImages.map((image) => ({ type: "CMS_HERO", image })), ...propertyBanners],
       recommendedProperties: recommended.slice(0, 12).map(propertyCard),
       popularNearLocation: popularNear.slice(0, 12).map(propertyCard),

@@ -1,3 +1,4 @@
+import projectRoutes from "./routes/projectRoutes.js";
 import { startBuyerEventWorker, startBuyerReminders } from "./services/buyerEventWorker.js";
 import { startPartnerEventWorker, startPartnerReminders } from "./services/partnerEventWorker.js";
 import { startSellerEventWorker, startSellerReminders } from "./services/sellerEventWorker.js";
@@ -115,6 +116,7 @@ const mountApiRoutes = (basePath) => {
   app.use(`${basePath}/cms/about-mission-vision`, aboutMissionVisionRoutes);
   app.use(`${basePath}/cms/about-visionaries`, aboutVisionaryRoutes);
   app.use(`${basePath}/auth`, authRoutes);
+  app.use(basePath, projectRoutes);
   app.use(basePath, platformRoutes);
   app.use(`${basePath}/auths`, loginauthRoutes);
   app.use(`${basePath}/buyers`, buyerRoutes);

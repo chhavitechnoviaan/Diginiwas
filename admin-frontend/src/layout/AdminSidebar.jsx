@@ -70,6 +70,9 @@ const navItems = [
     ),
   },
   {
+    label: "Project Management", path: "/project-management", icon: <MdOutlineApartment size={20} />,
+  },
+  {
     label: "Property Management",
     path: "/property-management",
     icon: (
