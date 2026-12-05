@@ -1,3 +1,5 @@
+import { getPropertyCollection } from '../../services/unifiedPropertyService.js';
+import { publicProperty, propertyLocation, distanceOrder, coordinate } from '../../utils/publicProperty.js';
 import { publicProjects } from "../../services/projectService.js";
 import { normalizePropertyImages, propertyImageUrl } from "../../utils/propertyImages.js";
 import HeroSection from "../../models/HeroSection.js";
@@ -60,12 +62,12 @@ const buildLandingFilter = (query = {}) => {
 };
 
 const landingLocation = (req) => ({
-  latitude: Number.isFinite(Number(req.query.lat)) ? Number(req.query.lat) : null,
-  longitude: Number.isFinite(Number(req.query.lng)) ? Number(req.query.lng) : null,
+  latitude: coordinate(req.query.lat,90),
+  longitude: coordinate(req.query.lng,180),
   city: String(req.query.city || "").trim(),
   state: "",
   country: "India",
-  address: Number.isFinite(Number(req.query.lat)) ? "Current location" : "",
+  address: coordinate(req.query.lat,90) !== null ? "Current location" : "",
 });
 
 export const getLandingProperties = async (req, res) => {
@@ -114,28 +116,7 @@ const greetingForNow = () => {
   return "Good Evening";
 };
 
-const propertyCard = (p) => ({
-  _id: p._id,
-  propertyId: p.propertyId,
-  title: p.title,
-  transactionType: p.transactionType,
-  category: p.category,
-  price: p.price,
-  pricePerSqft: p.pricePerSqft,
-  city: p.city,
-  locality: p.locality,
-  address: p.address,
-  latitude: p.latitude,
-  longitude: p.longitude,
-  bedrooms: p.bedrooms,
-  bathrooms: p.bathrooms,
-  furnishing: p.furnishing,
-  images: normalizePropertyImages(p),
-  createdAt: p.createdAt,
-  promotion: p.promotion || propertyPromotionInfo(p),
-  distanceKm: p.distanceKm == null ? null : Number(p.distanceKm.toFixed(2)),
-  sameCity: Boolean(p.sameCity),
-});
+const propertyCard = (p) => ({ ...publicProperty(p), promotion: p.promotion || propertyPromotionInfo(p) });
 
 const agentCard = (a) => ({
   _id: a._id,
@@ -285,9 +266,10 @@ export const getNewListings = async (req, res) => {
 //     const rows = await NewProperty.find(livePropertyFilter).select("city locality price images media.images promotions createdAt").lean();
 //     const map = new Map();
 //     for (const p of rows) {
-//       const key = `${String(p.city || "").toLowerCase()}|${String(p.locality || "").toLowerCase()}`;
+      const loc = propertyLocation(p);
+//       const key = `${String(loc.city || "").toLowerCase()}|${String(loc.locality || "").toLowerCase()}`;
 //       if (!key || key === "|") continue;
-//       const item = map.get(key) || { city: p.city, locality: p.locality, propertyCount: 0, promotedCount: 0, sampleImage: p.images?.[0]?.url || "" };
+//       const item = map.get(key) || { city: loc.city, locality: loc.locality, propertyCount: 0, promotedCount: 0, sampleImage: p.images?.[0]?.url || "" };
 //       item.propertyCount += 1;
 //       if (propertyPromotionInfo(p).sponsored) item.promotedCount += 1;
 //       if (!item.sampleImage && p.images?.[0]?.url) item.sampleImage = p.images[0].url;
@@ -312,24 +294,21 @@ export const getPopularLocations = async (req, res) => {
   try {
     const { location } = await resolveBuyerContext(req);
 
-    const rows = await NewProperty.find(livePropertyFilter)
-      .select(
-        "_id propertyId title city locality price images media.images promotions createdAt"
-      )
-      .lean();
+    const rows = rankProperties(await getPropertyCollection().find(livePropertyFilter).toArray(), location);
 
     const map = new Map();
 
     for (const p of rows) {
-      const key = `${String(p.city || "").toLowerCase()}|${String(
-        p.locality || ""
+      const loc = propertyLocation(p);
+      const key = `${String(loc.city || "").toLowerCase()}|${String(
+        loc.locality || ""
       ).toLowerCase()}`;
 
       if (!key || key === "|") continue;
 
       const item = map.get(key) || {
-        city: p.city,
-        locality: p.locality,
+        city: loc.city,
+        locality: loc.locality,
         propertyCount: 0,
         promotedCount: 0,
         sampleImage: propertyImageUrl(p),
@@ -351,6 +330,7 @@ export const getPopularLocations = async (req, res) => {
 
       // property details
       item.properties.push({
+        ...propertyCard(p),
         mongoId: p._id,
         _id: p._id,
         propertyId: p.propertyId,
@@ -431,7 +411,7 @@ export const getNearbyAgents = async (req, res) => {
 // Home feed promotion eligibility is derived from approved requests, not legacy boost flags.
 // A request's planSnapshot preserves the purchased features even if Admin edits a plan later.
 const normalizedCity = (value) => String(value || "").trim().toLocaleLowerCase("en-IN");
-const propertyCity = (property) => property.city || property.location?.city || "";
+const propertyCity = (property) => propertyLocation(property).city || "";
 const liveTimestamp = (property) => {
   const liveEvents = (property.statusHistory || []).filter((event) => String(event.status).toLowerCase() === "live");
   const latest = liveEvents.map((event) => new Date(event.updatedAt).getTime()).filter(Number.isFinite).sort((a, b) => b - a)[0];
@@ -447,7 +427,7 @@ export const getHomeFeed = async (req, res) => {
     const now = new Date();
     const [hero, allLive, agents, activeRequests] = await Promise.all([
       HeroSection.findOne({ isActive: true }).lean(),
-      NewProperty.find(livePropertyFilter).lean(),
+      getPropertyCollection().find(livePropertyFilter).toArray(),
       Partner.find({ isDeleted: { $ne: true }, isVerified: true, isApproved: true, isBlocked: false, isRejected: false, applicationStatus: "Verified" })
         .select("-password -identityDocuments -emailVerification.otpHash -phoneVerification.otpHash").lean(),
       PromotionRequest.find({ status: "Approved", approvedAt: { $lte: now }, expiresAt: { $gt: now } })
@@ -491,6 +471,7 @@ export const getHomeFeed = async (req, res) => {
     const byId = new Map(prepared.map((p) => [String(p._id), p.promotion]));
     const rankedProperties = rankProperties(prepared, location).map((p) => ({ ...p, promotion: byId.get(String(p._id)) }));
     const sortPromoted = (items, cityFirst = true) => [...items].sort((a, b) => {
+      if (distanceOrder(a,b)) return distanceOrder(a,b);
       if (cityFirst && Boolean(a.sameCity) !== Boolean(b.sameCity)) return a.sameCity ? -1 : 1;
       if (Boolean(a.promotion.priorityPlacement) !== Boolean(b.promotion.priorityPlacement)) return a.promotion.priorityPlacement ? -1 : 1;
       if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
@@ -499,7 +480,8 @@ export const getHomeFeed = async (req, res) => {
     const withFeature = (key) => sortPromoted(rankedProperties.filter((p) => p.promotion.featureKeys.includes(key)));
     const recommended = withFeature("RECOMMENDED_FOR_YOU");
     const aiSuggested = withFeature("NIWAS_AI_SUGGESTED_PROPERTIES");
-    const popularNear = withFeature("POPULAR_NEAR_YOUR_LOCATION").filter((p) => normalizedCity(propertyCity(p)) === normalizedCity(location.city));
+    const nearby = (p) => Boolean(normalizedCity(location.city) && normalizedCity(propertyCity(p)) === normalizedCity(location.city)) || (p.distanceKm != null && p.distanceKm <= 10);
+    const popularNear = withFeature("POPULAR_NEAR_YOUR_LOCATION").filter(nearby);
     const stories = withFeature("PROPERTY_STORIES");
     const sponsored = sortPromoted(rankedProperties.filter((p) => p.promotion.sponsored));
     const rankedAgents = (await rankPartners(agents, location))
@@ -511,12 +493,12 @@ export const getHomeFeed = async (req, res) => {
         return new Date(b.verifiedAt || b.createdAt) - new Date(a.verifiedAt || a.createdAt);
       });
 
-    const sameCityProperties = rankedProperties.filter((p) => normalizedCity(location.city) && normalizedCity(propertyCity(p)) === normalizedCity(location.city));
+    const sameCityProperties = rankedProperties.filter(nearby);
     const newListings = [...sameCityProperties].sort((a, b) => liveTimestamp(b) - liveTimestamp(a)).slice(0, 10);
     const areaMap = new Map();
     for (const p of sameCityProperties) {
       const city = propertyCity(p);
-      const locality = p.locality || p.location?.locality || "";
+      const locality = propertyLocation(p).locality || "";
       if (!locality) continue;
       const key = `${normalizedCity(city)}|${normalizedCity(locality)}`;
       const item = areaMap.get(key) || { city, locality, propertyCount: 0, image: propertyImageUrl(p) };
@@ -527,12 +509,12 @@ export const getHomeFeed = async (req, res) => {
     const popularAreas = [...areaMap.values()].sort((a, b) => b.propertyCount - a.propertyCount).slice(0, 10);
     const heroImages = [hero?.heroImage1?.url, hero?.heroImage2?.url, hero?.heroImage3?.url].filter(Boolean);
     const propertyBanners = sponsored.slice(0, 5).map((p) => ({
-      type: "PROPERTY_PROMOTION", image: propertyImageUrl(p), title: p.title,
+      ...propertyCard(p), type: "PROPERTY_PROMOTION", image: propertyImageUrl(p), title: p.title,
       propertyId: p.propertyId, promotion: p.promotion,
     }));
     return ok(res, {
       location,
-      projects: await publicProjects().catch(error => { console.error("Project feed unavailable", error); return []; }),
+      projects: await publicProjects({ includeProperties: true, location, promotionMap: byId }).catch(error => { console.error("Project feed unavailable", error); return []; }),
       banners: [...heroImages.map((image) => ({ type: "CMS_HERO", image })), ...propertyBanners],
       recommendedProperties: recommended.slice(0, 12).map(propertyCard),
       popularNearLocation: popularNear.slice(0, 12).map(propertyCard),

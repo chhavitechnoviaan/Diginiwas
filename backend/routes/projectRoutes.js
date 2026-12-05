@@ -1,3 +1,4 @@
+import { coordinate } from '../utils/publicProperty.js';
 import express from 'express';
 import Project from '../models/Project.js';
 import {requireAdmin} from '../middleware/authMiddleware.js';
@@ -9,7 +10,7 @@ const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
 const get=async(id,buyer=false)=>{const p=await Project.findOne({...lookup(id),...(buyer?{status:'Active'}:{})});if(!p)throw error('Project not found',404);return p;};
 const fields=(body,create=false)=>{const out={};for(const key of ['title','ownerName','location']){if(create||Object.hasOwn(body,key)){const v=body[key];if(key==='location'){if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.city!=='string'||!v.city.trim())throw error('location.city is required');out[key]=Object.fromEntries(['city','state','locality','address','latitude','longitude'].filter(k=>Object.hasOwn(v,k)).map(k=>[k,v[k]]));}else{if(typeof v!=='string'||!v.trim())throw error(`${key} is required`);out[key]=v.trim();}}}return out;};
 router.get('/home/projects',wrap(async(req,res)=>ok(res,await publicProjects())));
-router.get('/home/projects/:id',wrap(async(req,res)=>{const d=await projectDetails(await get(req.params.id,true),true);if(!d.propertyCount)throw error('Project not found',404);ok(res,d);}));
+router.get('/home/projects/:id',wrap(async(req,res)=>{const d=await projectDetails(await get(req.params.id,true),true,{location:{latitude:coordinate(req.query.lat ?? req.headers['x-user-latitude'],90),longitude:coordinate(req.query.lng ?? req.headers['x-user-longitude'],180),city:req.query.city}});if(!d.propertyCount)throw error('Project not found',404);ok(res,d);}));
 router.use('/projects',requireAdmin);
 router.post('/projects',wrap(async(req,res)=>{const properties=req.body.propertyIds===undefined||(Array.isArray(req.body.propertyIds)&&!req.body.propertyIds.length)?[]:await resolveProperties(req.body.propertyIds);const p=await Project.create({...fields(req.body,true),properties,createdBy:req.user.id});ok(res,await projectDetails(p),201);}));
 router.get('/projects',wrap(async(req,res)=>ok(res,await Promise.all((await Project.find().sort({createdAt:-1})).map(p=>projectDetails(p))))));

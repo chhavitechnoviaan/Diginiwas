@@ -1,3 +1,4 @@
+import { propertyLocation, distanceBetween, distanceOrder, coordinate, cityKey } from '../../utils/publicProperty.js';
 import PromotionRequest from "../../models/PromotionRequest.js";
 import Buyer from "../../models/Buyer.js";
 import NewProperty from "../../models/NewProperty.js";
@@ -20,28 +21,20 @@ export const PARTNER_PROMOTION_CODES = [
 export const isUsableCoordinate = (value) =>
   Number.isFinite(Number(value)) && Number(value) !== 0;
 
-export const haversineKm = (lat1, lon1, lat2, lon2) => {
-  if (![lat1, lon1, lat2, lon2].every((x) => Number.isFinite(Number(x)))) return null;
-  const toRad = (deg) => (Number(deg) * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(Number(lat2) - Number(lat1));
-  const dLon = toRad(Number(lon2) - Number(lon1));
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-};
+export const haversineKm = (lat1, lon1, lat2, lon2) => distanceBetween({latitude:lat1,longitude:lon1},{latitude:lat2,longitude:lon2});
 
 export const resolveBuyerContext = async (req) => {
   const buyer = await Buyer.findOne({ _id: req.user.id, isDeleted: { $ne: true } }).select("-password -otp -otpExpiresAt").lean();
   if (!buyer) throw Object.assign(new Error("Buyer not found"), { statusCode: 404 });
 
-  const requestLat = Number(req.query.lat ?? req.headers["x-user-latitude"]);
-  const requestLng = Number(req.query.lng ?? req.headers["x-user-longitude"]);
-  const hasCurrent = isUsableCoordinate(requestLat) && isUsableCoordinate(requestLng);
+  const requestLat = coordinate(req.query.lat ?? req.headers["x-user-latitude"],90);
+  const requestLng = coordinate(req.query.lng ?? req.headers["x-user-longitude"],180);
+  const hasCurrent = requestLat !== null && requestLng !== null;
 
-  const [savedLng, savedLat] = buyer.location?.coordinates?.coordinates || [];
-  const hasSaved = isUsableCoordinate(savedLat) && isUsableCoordinate(savedLng);
+  const [geoLng, geoLat] = buyer.location?.coordinates?.coordinates || [];
+  const savedLng = geoLng ?? buyer.location?.longitude;
+  const savedLat = geoLat ?? buyer.location?.latitude;
+  const hasSaved = coordinate(savedLat,90) !== null && coordinate(savedLng,180) !== null;
 
   return {
     buyer,
@@ -114,19 +107,15 @@ export const rankProperties = (items, location) =>
   items
     .map((p) => {
       const promotion = propertyPromotionInfo(p);
-      const distanceKm =
-        location.latitude != null && location.longitude != null
-          ? haversineKm(location.latitude, location.longitude, p.latitude, p.longitude)
-          : null;
-      const sameCity =
-        location.city && p.city && location.city.toLowerCase() === String(p.city).toLowerCase();
+      const loc = propertyLocation(p);
+      const distanceKm = distanceBetween(location,loc);
+      const sameCity = Boolean(cityKey(location.city) && cityKey(location.city) === cityKey(loc.city));
       return { ...p, promotion, distanceKm, sameCity };
     })
     .sort((a, b) => {
       if (a.sameCity !== b.sameCity) return a.sameCity ? -1 : 1;
       if (b.promotion.score !== a.promotion.score) return b.promotion.score - a.promotion.score;
-      if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm)
-        return a.distanceKm - b.distanceKm;
+      if (distanceOrder(a,b)) return distanceOrder(a,b);
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
