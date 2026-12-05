@@ -1,3 +1,4 @@
+import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 // import Property from "../../models/NewProperty.js";
 // import { getPropertyCreator } from "../../utils/getPropertyCreator.js";
 // import Partner from "../../models/Partner.js";
@@ -2441,10 +2442,9 @@ export const createProperty =
       // CREATOR
       // ==================================================
 
-      const {
-        creatorId,
-        creatorRole,
-      } = req.body;
+      const {id: creatorId, role: creatorRole} = propertyCreator(req.user);
+      const normalized = normalizeCreationFields(req.body);
+      req.body = {...req.body, ...normalized.location, price: normalized.price?.amount ?? normalized.price, pricePerSqft: normalized.price?.pricePerSqFt ?? req.body.pricePerSqft ?? req.body.pricePerSqFt, negotiable: normalized.price?.negotiable ?? req.body.negotiable};
 
       if (
         !creatorId ||
@@ -2940,6 +2940,10 @@ export const createProperty =
           video:
             videoUrl,
 
+          createdBy: creatorId,
+          creatorRole,
+          pricePerSqft: req.body.pricePerSqft ?? null,
+          isLocationConfirmed: explicitBoolean(req.body.isLocationConfirmed),
           // CREATOR
           addedBy: {
             userId:
@@ -3016,6 +3020,7 @@ export const createProperty =
       );
 
 
+      if (error.status) return res.status(error.status).json({success:false,message:error.message});
       if (
         error.name ===
         "MulterError"

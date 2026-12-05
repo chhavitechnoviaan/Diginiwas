@@ -66,7 +66,7 @@ router.get(
 
 router.post(
   "/",
-
+  protect,
   upload.fields([
     {
       name: "images",

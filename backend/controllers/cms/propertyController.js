@@ -1,9 +1,12 @@
+import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import Property from "../../models/Property.js";
 import generatePropertyId from "../../utils/generatePropertyId.js";
 import cloudinary from "../../services/firebaseMediaStorage.js";
 
 export const addProperty = async (req, res) => {
   try {
+    const creator = propertyCreator(req.user);
+    const normalized = normalizeCreationFields(req.body);
     const propertyId = await generatePropertyId();
 
     // Array standard se fields wise image/pdf filter karne ke liye
@@ -37,6 +40,13 @@ export const addProperty = async (req, res) => {
 
     const property = await Property.create({
       ...req.body,
+      ...normalized.location,
+      price: normalized.price?.amount ?? normalized.price,
+      pricePerSqft: normalized.price?.pricePerSqFt ?? req.body.pricePerSqft ?? req.body.pricePerSqFt,
+      negotiable: normalized.price?.negotiable ?? req.body.negotiable,
+      isLocationConfirmed: explicitBoolean(normalized.location?.isLocationConfirmed),
+      createdBy: creator.id,
+      creatorRole: creator.role,
       propertyId,
       images,
       floorPlan: floorPlanUrl || req.body.floorPlan,
@@ -53,7 +63,7 @@ export const addProperty = async (req, res) => {
 
   } catch (error) {
     console.log(error);
-    res.status(500).json({
+    res.status(error.status || 500).json({
       success: false,
       message: error.message,
     });

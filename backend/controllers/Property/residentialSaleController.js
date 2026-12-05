@@ -1,3 +1,4 @@
+import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import ResidentialSaleProperty, { RESIDENTIAL_SALE_ENUMS } from "../../models/ResidentialSaleProperty.js";
 
 const parsePayload = (body = {}) => {
@@ -112,13 +113,13 @@ const normalizeDraft = (payload = {}) => ({
     pinCode: payload.location?.pinCode || null,
     latitude: payload.location?.latitude ?? null,
     longitude: payload.location?.longitude ?? null,
-    isLocationConfirmed: Boolean(payload.location?.latitude && payload.location?.longitude),
+    isLocationConfirmed: explicitBoolean(payload.location?.isLocationConfirmed, payload.location?.latitude != null && payload.location?.longitude != null),
   },
   price: {
     amount: Number(payload.price?.amount) > 0 ? Number(payload.price.amount) : 1,
     unit: payload.price?.unit || "Total Price",
     pricePerSqFt: payload.price?.pricePerSqFt ?? null,
-    negotiable: Boolean(payload.price?.negotiable),
+    negotiable: explicitBoolean(payload.price?.negotiable),
   },
   areaDetails: Array.isArray(payload.areaDetails) && payload.areaDetails.length
     ? payload.areaDetails
@@ -145,7 +146,7 @@ const normalizeDraft = (payload = {}) => ({
 
 export const createProperty = async (req, res) => {
   try {
-    let payload = sanitizeArrays(parsePayload(req.body));
+    let payload = sanitizeArrays(normalizeCreationFields(parsePayload(req.body)));
     if (payload.status === "Draft") payload = normalizeDraft(payload);
     payload.sourceModel = "ResidentialSaleProperty";
 
@@ -179,6 +180,7 @@ export const createProperty = async (req, res) => {
 
     const data = {
       ...payload,
+      createdBy: propertyCreator(req.user),
       media,
       video: videoMedia[0]?.url || payload.video || "",
       videoLink: videoMedia[0]?.url || payload.videoLink || "",
@@ -196,7 +198,7 @@ export const createProperty = async (req, res) => {
     return res.status(201).json({ success: true, message: "Residential sale property created", data: saved });
   } catch (error) {
     console.error("CREATE ResidentialSaleProperty ERROR:", error);
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.status || 400).json({ success: false, message: error.message });
   }
 };
 
@@ -291,7 +293,7 @@ export const updateProperty = async (req, res) => {
     return res.json({ success: true, message: "Updated successfully", data: updated });
   } catch (error) {
     console.error("UPDATE ResidentialSaleProperty ERROR:", error);
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.status || 400).json({ success: false, message: error.message });
   }
 };
 

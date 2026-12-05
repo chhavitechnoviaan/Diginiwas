@@ -1,3 +1,4 @@
+import { protect } from "../../middleware/authMiddleware.js";
 import express from "express";
 
 import upload from "../../middleware/upload.js";
@@ -26,6 +27,7 @@ const router = express.Router();
 
 router.post(
   "/",
+  protect,
   propertyUpload,  
   addProperty
 );

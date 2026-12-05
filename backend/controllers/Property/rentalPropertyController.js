@@ -1,3 +1,4 @@
+import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import RentalProperty, { RENTAL_ENUMS } from "../../models/RentalProperty.js";
 
 const parsePayload = (body = {}) => {
@@ -29,17 +30,15 @@ const normalizeDraft = (payload) => {
     society: draft.location?.society || "",
     address: draft.location?.address || "",
     pinCode: draft.location?.pinCode || null,
-    latitude: draft.location?.latitude || null,
-    longitude: draft.location?.longitude || null,
-    isLocationConfirmed: Boolean(
-      draft.location?.latitude && draft.location?.longitude,
-    ),
+    latitude: draft.location?.latitude ?? null,
+    longitude: draft.location?.longitude ?? null,
+    isLocationConfirmed: explicitBoolean(draft.location?.isLocationConfirmed, draft.location?.latitude != null && draft.location?.longitude != null),
   };
 
   draft.rent = {
     amount: Number(draft.rent?.amount) > 0 ? Number(draft.rent.amount) : 1,
     frequency: draft.rent?.frequency || "Per Month",
-    negotiable: Boolean(draft.rent?.negotiable),
+    negotiable: explicitBoolean(draft.rent?.negotiable),
   };
 
   draft.maintenance = {
@@ -119,7 +118,7 @@ export const getRentalFormOptions = async (_req, res) =>
 
 export const createRentalProperty = async (req, res) => {
   try {
-    let payload = parsePayload(req.body);
+    let payload = normalizeCreationFields(parsePayload(req.body));
     payload.sourceModel = "RentalProperty";
 
     if (payload.status === "Draft") {
@@ -172,17 +171,7 @@ export const createRentalProperty = async (req, res) => {
         : Array.isArray(payload.documents)
           ? payload.documents.slice(0, 3)
           : [],
-      createdBy:
-        payload.createdBy ||
-        (() => {
-          const user = req.user || {};
-          return {
-            id: user._id || user.id || null,
-            role: ["admin", "seller", "partner"].includes(user.role)
-              ? user.role
-              : "admin",
-          };
-        })(),
+      createdBy: propertyCreator(req.user),
     });
 
     return res.status(201).json({
@@ -194,7 +183,7 @@ export const createRentalProperty = async (req, res) => {
       data: property,
     });
   } catch (error) {
-    return res.status(400).json({
+    return res.status(error.status || 400).json({
       success: false,
       message: error.message,
     });
@@ -313,7 +302,7 @@ export const updateRentalProperty = async (req, res) => {
       data,
     });
   } catch (error) {
-    return res.status(400).json({
+    return res.status(error.status || 400).json({
       success: false,
       message: error.message,
     });

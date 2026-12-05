@@ -1,3 +1,4 @@
+import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import CommercialRentalProperty, { COMMERCIAL_RENTAL_ENUMS } from "../../models/CommercialRentalProperty.js";
 import cloudinary from "../../services/firebaseMediaStorage.js";
 
@@ -37,12 +38,12 @@ const normalizeCommercialDraft = (payload = {}) => ({
     pinCode: payload.location?.pinCode || null,
     latitude: payload.location?.latitude ?? null,
     longitude: payload.location?.longitude ?? null,
-    isLocationConfirmed: Boolean(payload.location?.latitude && payload.location?.longitude),
+    isLocationConfirmed: explicitBoolean(payload.location?.isLocationConfirmed, payload.location?.latitude != null && payload.location?.longitude != null),
   },
   rent: {
     amount: Number(payload.rent?.amount) > 0 ? Number(payload.rent.amount) : 1,
     frequency: payload.rent?.frequency || "Per Month",
-    negotiable: Boolean(payload.rent?.negotiable),
+    negotiable: explicitBoolean(payload.rent?.negotiable),
   },
   areaDetails: Array.isArray(payload.areaDetails) && payload.areaDetails.length
     ? payload.areaDetails
@@ -70,7 +71,7 @@ export const getCommercialRentalFormOptions = (_req, res) => {
 
 export const createCommercialRentalProperty = async (req, res) => {
   try {
-    let payload = parsePayload(req.body);
+    let payload = normalizeCreationFields(parsePayload(req.body));
     if (payload.status === "Draft") payload = normalizeCommercialDraft(payload);
     payload.sourceModel = "CommercialRentalProperty";
     const imageMeta = parse(req.body?.imageMeta, payload.imageMeta || []);
@@ -128,7 +129,7 @@ export const createCommercialRentalProperty = async (req, res) => {
       : (Array.isArray(payload.documents) ? payload.documents : undefined);
 
     const user = req.user || {};
-    const creator = payload.createdBy || { id: user._id || user.id || null, role: user.role || "admin" };
+    const creator = propertyCreator(req.user);
 
     delete payload.videoUrl;
     delete payload.existingImages;
@@ -149,7 +150,7 @@ export const createCommercialRentalProperty = async (req, res) => {
 
     return res.status(201).json({ success: true, message: "Commercial rental property created successfully", data: property });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.status || 400).json({ success: false, message: error.message });
   }
 };
 
@@ -177,7 +178,7 @@ export const getCommercialRentalPropertyById = async (req, res) => {
     if (!data) return res.status(404).json({ success: false, message: "Commercial rental property not found" });
     return res.json({ success: true, data });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.status || 400).json({ success: false, message: error.message });
   }
 };
 
@@ -270,7 +271,7 @@ export const updateCommercialRentalProperty = async (req, res) => {
     const data = await CommercialRentalProperty.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
     return res.json({ success: true, message: "Commercial rental property updated successfully", data });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.status || 400).json({ success: false, message: error.message });
   }
 };
 

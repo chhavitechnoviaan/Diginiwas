@@ -44,6 +44,8 @@ const propertySchema = new mongoose.Schema(
     address: String,
 
     latitude: Number,
+    isLocationConfirmed: {type: Boolean, default: false},
+    creatorRole: {type: String, enum: ["admin", "seller", "partner"]},
 
     longitude: Number,
 
