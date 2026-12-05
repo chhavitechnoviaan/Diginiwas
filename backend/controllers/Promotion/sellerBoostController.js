@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { sellerOwnsProperty } from "../../utils/sellerPropertyOwnership.js";
 import Property from "../../models/NewProperty.js";
 import Partner from "../../models/Partner.js";
 import SellerBoostRequest from "../../models/SellerBoostRequest.js";
@@ -17,17 +18,15 @@ const assignedPartner = async property => {
   const code = property.assignedPartner?.partnerCode;
   return code ? Partner.findOne({ partnerId: code }) : null;
 };
-const ownsProperty = (req, property) =>
-  ["seller", "owner"].includes(role(req)) && String(property.addedBy?.userId) === String(req.user.id) &&
-  ["seller", "owner"].includes(String(property.addedBy?.role || "").toLowerCase());
+
 
 export async function createSellerBoostRequest(req, res) {
   try {
     const { propertyId, promotionType, message = "" } = req.body;
     if (!mongoose.isValidObjectId(propertyId) || !(allowed.has(promotionType) || ((await getCreditProduct(promotionType))?.targetType === "PROPERTY"))) return error(res, 400, "Valid propertyId and promotionType required");
-    const property = await Property.findById(propertyId);
+    const property = await Property.collection.findOne({ _id: new mongoose.Types.ObjectId(propertyId) });
     if (!property) return error(res, 404, "Property not found");
-    if (!ownsProperty(req, property)) return error(res, 403, "Only the property seller can request a boost");
+    if (!sellerOwnsProperty(req.user, property)) return error(res, 403, "Only the property seller can request a boost");
     if (property.status !== "Live" || property.propertyVerificationStatus !== "Verified") return error(res, 400, "Only Live and Verified properties can be boosted");
     const partner = await assignedPartner(property);
     if (!partner) return error(res, 400, "The property has no assigned partner");
@@ -67,9 +66,9 @@ export async function approveSellerBoostRequest(req, res) {
   if (role(req) !== "partner") return error(res, 403, "Partner access required");
   let request = await SellerBoostRequest.findOneAndUpdate({ _id: req.params.id, partnerId: req.user.id, status: "PendingPartner" }, { $set: { status: "Processing" } }, { new: true });
   if (!request) return error(res, 409, "Request unavailable, processing, or already decided");
-  const property = await Property.findById(request.propertyId);
+  const property = await Property.collection.findOne({ _id: request.propertyId });
   const assigned = property && await assignedPartner(property);
-  if (!property || String(assigned?._id) !== String(req.user.id) || property.status !== "Live" || property.propertyVerificationStatus !== "Verified") {
+  if (!property || !sellerOwnsProperty({ id: request.sellerId, role: "seller" }, property) || String(assigned?._id) !== String(req.user.id) || property.status !== "Live" || property.propertyVerificationStatus !== "Verified") {
     await SellerBoostRequest.updateOne({ _id: request._id, status: "Processing" }, { $set: { status: "PendingPartner" } });
     return error(res, 409, "Property or partner assignment has changed");
   }
@@ -91,7 +90,7 @@ export async function approveSellerBoostRequest(req, res) {
 export async function getSellerBoostRequest(req,res) {
   const request = await SellerBoostRequest.findById(req.params.id).lean();
   if (!request) return error(res,404,"Request not found");
-  if (String(request.sellerId)!==String(req.user.id) && String(request.partnerId)!==String(req.user.id) && role(req)!=="admin") return error(res,403,"Access denied");
+  if (!( ["seller", "owner"].includes(role(req)) && String(request.sellerId)===String(req.user.id) ) && !(role(req)==="partner" && String(request.partnerId)===String(req.user.id)) && role(req)!=="admin") return error(res,403,"Access denied");
   const promotion = request.promotionRequestId ? await PromotionRequest.findById(request.promotionRequestId).select("status creditsCharged expiresAt approvedAt adminRemarks").lean() : null;
   return res.json({success:true,data:{...request,adminPromotion:promotion}});
 }

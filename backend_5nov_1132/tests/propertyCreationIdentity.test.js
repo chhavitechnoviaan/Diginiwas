@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {propertyCreator,normalizeCreationFields,explicitBoolean} from '../utils/propertyCreationIdentity.js';
+const id='6af6ee396915ab415cdbdb37';
+test('seller identity from token',()=>assert.deepEqual(propertyCreator({id,role:'Seller'}),{id,role:'seller'}));
+test('partner and admin roles',()=>{assert.equal(propertyCreator({id,role:'agent'}).role,'partner');assert.equal(propertyCreator({id,role:'admin'}).role,'admin')});
+test('invalid creator rejected',()=>{for(const user of [{id,role:'buyer'},{role:'seller'},{}])assert.throws(()=>propertyCreator(user))});
+test('nested fields preserved',()=>{const p={location:{latitude:26.6455108,longitude:85.5955075,isLocationConfirmed:true},price:{amount:90000000,pricePerSqFt:72000,negotiable:true}};assert.deepEqual(normalizeCreationFields(p),p)});
+test('flat aliases and zero coordinates',()=>{const p=normalizeCreationFields({lat:0,lng:0,isLocationConfirmed:false,price:{amount:10},pricePerSqft:2,negotiable:false});assert.deepEqual(p.location,{latitude:0,longitude:0,isLocationConfirmed:false});assert.equal(p.price.pricePerSqFt,2);assert.equal(p.price.negotiable,false)});
+test('draft booleans',()=>{assert.equal(explicitBoolean('false',true),false);assert.equal(explicitBoolean(false,true),false);assert.equal(explicitBoolean(undefined,true),true)});
