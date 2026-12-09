@@ -25,11 +25,11 @@ export const createPropertyReview = async (req, res) => {
     const role = String(req.user?.role || "").toLowerCase();
     if (!allowedRoles.has(role)) return res.status(403).json({ success: false, message: "Only buyers, partners and sellers can review properties." });
     const { propertyId, rating, remark } = req.body || {};
-    if (!propertyId || !mongoose.isValidObjectId(propertyId)) return res.status(400).json({ success: false, message: "propertyId must be a valid NewProperty MongoDB _id." });
+    if (typeof propertyId !== "string" || !propertyId.trim()) return res.status(400).json({ success: false, message: "propertyId is required." });
     const numericRating = Number(rating);
     if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) return res.status(400).json({ success: false, message: "rating must be an integer from 1 to 5." });
     if (typeof remark !== "string" || !remark.trim()) return res.status(400).json({ success: false, message: "remark is required." });
-    const property = await NewProperty.findById(propertyId).select("propertyId title status isActive");
+    const property = await NewProperty.findOne({$or:[{propertyId}, ...(mongoose.isValidObjectId(propertyId)?[{_id:propertyId}]:[])],status:"Live",propertyVerificationStatus:"Verified",isActive:{$ne:false},deletedByAccount:{$ne:true}}).select("propertyId title status isActive");
     if (!property) return res.status(404).json({ success: false, message: "Property not found." });
     const Model = roleModels[role];
     const reviewer = await Model.findById(req.user.id).select("name isDeleted status accountStatus isBlocked");

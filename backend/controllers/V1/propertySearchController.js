@@ -2,7 +2,8 @@ import {
   getPropertyCollection,
   normalizeUnifiedProperty,
 } from "../../services/unifiedPropertyService.js";
-import { haversineKm, isUsableCoordinate, propertyPromotionInfo } from "../../services/V1/discoveryService.js";
+import { propertyLocation, distanceBetween, distanceOrder, cityKey, coordinate } from "../../utils/publicProperty.js";
+import { approvedPropertyPromotions, haversineKm, isUsableCoordinate, propertyPromotionInfo } from "../../services/V1/discoveryService.js";
 
 const LIVE = [
   { status: "Live" },
@@ -254,15 +255,10 @@ const buildClauses = (query = {}, { includeCity = true } = {}) => {
 
 const normalizeForResponse = (doc, location) => {
   const property = normalizeUnifiedProperty(doc);
-  const latitude = Number(property.latitude);
-  const longitude = Number(property.longitude);
-  const hasCoords = isUsableCoordinate(latitude) && isUsableCoordinate(longitude);
-  const distanceKm = hasCoords && location?.latitude != null && location?.longitude != null
-    ? haversineKm(location.latitude, location.longitude, latitude, longitude)
-    : null;
-  const sameCity = Boolean(location?.city && property.city && String(location.city).toLowerCase() === String(property.city).toLowerCase());
-  const promotion = propertyPromotionInfo(property);
-  return { ...property, distanceKm: distanceKm == null ? null : Number(distanceKm.toFixed(2)), sameCity, promotion };
+  const loc = propertyLocation(doc);
+  const distanceKm = distanceBetween(location,loc);
+  const sameCity = Boolean(cityKey(location?.city) && cityKey(location.city) === cityKey(loc.city));
+  return { ...property, location:loc, distanceKm, sameCity, promotion: {sponsored:false,score:0} };
 };
 
 const sortProperties = (properties, location, sort) => {
@@ -272,8 +268,8 @@ const sortProperties = (properties, location, sort) => {
     if (requested === "price_high") return (b.price || 0) - (a.price || 0);
     if (requested === "newest") return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
     if (a.sameCity !== b.sameCity) return a.sameCity ? -1 : 1;
-    if ((b.promotion?.score || 0) !== (a.promotion?.score || 0)) return (b.promotion?.score || 0) - (a.promotion?.score || 0);
-    if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+    if (Boolean(a.promotion?.sponsored) !== Boolean(b.promotion?.sponsored)) return a.promotion?.sponsored ? -1 : 1;
+    if (distanceOrder(a,b)) return distanceOrder(a,b);
     return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
   });
 };
@@ -284,10 +280,10 @@ export const searchProperties = async (req, res) => {
     const limit = Math.min(Math.max(Number(query.limit) || 24, 1), 100);
     const page = Math.max(Number(query.page) || 1, 1);
     const mode = String(query.mode || "search").toLowerCase();
-    const lat = number(query.lat);
-    const lng = number(query.lng);
+    const lat = coordinate(query.lat,90);
+    const lng = coordinate(query.lng,180);
     const locationCity = first(query.locationCity || query.detectedCity);
-    const location = { latitude: lat, longitude: lng, city: locationCity };
+    const location = { latitude: lat, longitude: lng, city: first(query.city) || locationCity };
 
     const explicitCity = first(query.city);
 
@@ -309,7 +305,8 @@ export const searchProperties = async (req, res) => {
     const docs = await collection.find({ $and: baseClauses }).toArray();
     const fallbackUsed = false;
 
-    const ranked = sortProperties(docs.map((doc) => normalizeForResponse(doc, location)), location, query.sort);
+    const approved = await approvedPropertyPromotions();
+    const ranked = sortProperties(docs.map(doc => ({...normalizeForResponse(doc,location),promotion:approved.get(String(doc._id)) || {sponsored:false,score:0}})), location, query.sort);
     const total = ranked.length;
     const skip = (page - 1) * limit;
     const properties = ranked.slice(skip, skip + limit);
@@ -319,7 +316,7 @@ export const searchProperties = async (req, res) => {
       message: "Property search completed successfully",
       mode,
       location: {
-        city: locationCity || "",
+        city: location.city || "",
         latitude: lat,
         longitude: lng,
         permission: lat != null && lng != null ? "granted" : "unavailable-or-denied",

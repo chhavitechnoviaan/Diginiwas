@@ -361,7 +361,7 @@ const deleteImage = async (imageNo) => {
     </h3>
 
     <p className="text-sm text-gray-500">
-      Upload 3 Mobile Mockup Images
+      Upload the 3 shared Buyer and Seller hero images
     </p>
   </div>
 </div>

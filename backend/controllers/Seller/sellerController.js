@@ -740,6 +740,8 @@
 
 
 import mongoose from "mongoose";
+import Lead from "../../models/Lead.js";
+import Visit from "../../models/Visit.js";
 import Seller from "../../models/Seller.js";
 import Property from "../../models/NewProperty.js";
 
@@ -766,6 +768,7 @@ const safeSellerSelect =
 
 const buildSellerPropertyQuery = (seller) => ({
   $or: [
+    {"createdBy.id":seller._id,"createdBy.role":/^seller$/i},
     {
       "addedBy.userId": seller._id,
       "addedBy.role": {
@@ -1013,6 +1016,7 @@ export const getSellerById = async (
 ) => {
   try {
     const { id } = req.params;
+    if(String(req.user?.role||"").toLowerCase()!=="admin" && (String(req.user?.role||"").toLowerCase()!=="seller" || String(req.user?.id)!==id)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (
       !mongoose.Types.ObjectId.isValid(
@@ -1103,7 +1107,7 @@ export const getSellerById = async (
       data: {
         seller,
         propertyStats,
-        assignedPartners,
+        assignedPartners: assignedPartners.map(partner => ({...partner, propertyCount: decoratedProperties.filter(p=>String(p.assignedPartner?.partnerId?._id || p.assignedPartner?.partnerId)===String(partner.partnerId?._id || partner.partnerId)).length})),
         properties:
           decoratedProperties,
       },
@@ -1254,7 +1258,7 @@ export const getSellerProperties = async (
         .sort({ createdAt: -1 });
 
     const data =
-      properties.map(decorateProperty).filter(p=>!req.query.status||String(p.status).toLowerCase()===String(req.query.status).toLowerCase());
+      properties.map(decorateProperty).filter(p=>!req.query.status||String(p.status).toLowerCase()===String(req.query.status).toLowerCase()).filter(p=>!req.query.partnerId || [p.assignedPartner?.partnerId?._id || p.assignedPartner?.partnerId,p.assignedPartner?.partnerCode,p.assignedPartner?.partnerId?.partnerId].some(v=>String(v)===String(req.query.partnerId)));
 
     return res.status(200).json({
       success: true,
@@ -1383,6 +1387,7 @@ export const getSellerSummary = async (
 ) => {
   try {
     const { id } = req.params;
+    if(String(req.user?.role||"").toLowerCase()!=="admin" && (String(req.user?.role||"").toLowerCase()!=="seller" || String(req.user?.id)!==id)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (
       !mongoose.Types.ObjectId.isValid(
@@ -1417,15 +1422,17 @@ export const getSellerSummary = async (
         )
       )
         .select(
-          "status assignedPartner"
+          "status assignedPartner views viewCount"
         )
         .lean();
 
+    const ids = properties.map(p=>p._id);
+    const [inquiries,siteVisits] = await Promise.all([Lead.countDocuments({"property.propertyMongoId":{$in:ids}}),Visit.countDocuments({propertyId:{$in:ids}})]);
+    const recordedViews = properties.map(p=>p.viewCount ?? p.views).filter(v=>typeof v==="number" && Number.isFinite(v));
+    const views = recordedViews.length ? recordedViews.reduce((sum,v)=>sum+v,0) : null;
     return res.status(200).json({
       success: true,
-      data: buildPropertyStats(
-        properties
-      ),
+      data: {...buildPropertyStats(properties),inquiries,siteVisits,views,isVerified:seller.isVerified},
     });
   } catch (error) {
     return res.status(500).json({

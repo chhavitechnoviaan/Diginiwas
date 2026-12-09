@@ -1,4 +1,5 @@
 import { propertyLocation, distanceBetween, distanceOrder, coordinate, cityKey } from '../../utils/publicProperty.js';
+import { getPropertyCollection } from "../unifiedPropertyService.js";
 import PromotionRequest from "../../models/PromotionRequest.js";
 import Buyer from "../../models/Buyer.js";
 import NewProperty from "../../models/NewProperty.js";
@@ -34,7 +35,9 @@ export const resolveBuyerContext = async (req) => {
   const [geoLng, geoLat] = buyer.location?.coordinates?.coordinates || [];
   const savedLng = geoLng ?? buyer.location?.longitude;
   const savedLat = geoLat ?? buyer.location?.latitude;
-  const hasSaved = coordinate(savedLat,90) !== null && coordinate(savedLng,180) !== null;
+  const selectedCity = String(req.query.city || req.query.locationCity || req.headers["x-user-city"] || "").trim();
+  const changedCity = Boolean(selectedCity && cityKey(selectedCity) !== cityKey(buyer.location?.city));
+  const hasSaved = !changedCity && coordinate(savedLat,90) !== null && coordinate(savedLng,180) !== null;
 
   return {
     buyer,
@@ -42,10 +45,10 @@ export const resolveBuyerContext = async (req) => {
       source: hasCurrent ? "current" : "saved",
       latitude: hasCurrent ? requestLat : hasSaved ? Number(savedLat) : null,
       longitude: hasCurrent ? requestLng : hasSaved ? Number(savedLng) : null,
-      city: String(req.query.city || buyer.location?.city || "").trim(),
-      state: String(buyer.location?.state || "").trim(),
+      city: selectedCity || (hasCurrent ? "" : String(buyer.location?.city || "").trim()),
+      state: String(req.query.state || (changedCity || hasCurrent ? "" : buyer.location?.state) || "").trim(),
       country: String(buyer.location?.country || "India").trim(),
-      address: hasCurrent ? "Current location" : String(buyer.location?.address || "").trim(),
+      address: hasCurrent ? "Current location" : changedCity ? "" : String(buyer.location?.address || "").trim(),
     },
   };
 };
@@ -106,7 +109,7 @@ export const propertyPromotionInfo = (property, now = new Date()) => {
 export const rankProperties = (items, location) =>
   items
     .map((p) => {
-      const promotion = propertyPromotionInfo(p);
+      const promotion = p.promotion || propertyPromotionInfo(p);
       const loc = propertyLocation(p);
       const distanceKm = distanceBetween(location,loc);
       const sameCity = Boolean(cityKey(location.city) && cityKey(location.city) === cityKey(loc.city));
@@ -114,14 +117,15 @@ export const rankProperties = (items, location) =>
     })
     .sort((a, b) => {
       if (a.sameCity !== b.sameCity) return a.sameCity ? -1 : 1;
-      if (b.promotion.score !== a.promotion.score) return b.promotion.score - a.promotion.score;
+      if (Boolean(a.promotion.sponsored) !== Boolean(b.promotion.sponsored)) return a.promotion.sponsored ? -1 : 1;
       if (distanceOrder(a,b)) return distanceOrder(a,b);
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
 export const getRankedLiveProperties = async (location, extraFilter = {}, limit = 20) => {
-  const rows = await NewProperty.find({ ...livePropertyFilter, ...extraFilter }).lean();
-  return rankProperties(rows, location).slice(0, limit);
+  const rows = await getPropertyCollection().find({ $and: [livePropertyFilter, extraFilter] }).toArray();
+  const approved = await approvedPropertyPromotions();
+  return rankProperties(rows.map(p=>({...p, promotion:approved.get(String(p._id)) || {sponsored:false,score:0}})), location).slice(0, limit);
 };
 
 export const rankPartners = async (items, location) => {
@@ -170,3 +174,15 @@ export const rankPartners = async (items, location) => {
       return new Date(b.verifiedAt || b.createdAt) - new Date(a.verifiedAt || a.createdAt);
     });
 };
+
+export async function approvedPropertyPromotions() {
+  const now = new Date();
+  const rows = await PromotionRequest.find({targetType:"PROPERTY",status:"Approved",approvedAt:{$lte:now},expiresAt:{$gt:now}}).select("propertyMongoId planSnapshot").lean();
+  const map = new Map();
+  for (const r of rows) {
+    const key = String(r.propertyMongoId);
+    const features = [...new Set([...(map.get(key)?.featureKeys || []), ...(r.planSnapshot?.features || []).map(x=>String(x).toUpperCase())])];
+    map.set(key,{sponsored:true,featured:true,boost:false,localityTop:false,score:10,featureKeys:features});
+  }
+  return map;
+}

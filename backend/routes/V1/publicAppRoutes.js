@@ -13,7 +13,9 @@ import {
 import { exploreNearby } from "../../controllers/V1/nearbyController.js";
 import { searchProperties } from "../../controllers/V1/propertySearchController.js";
 
+import { generatePropertyDescription } from "../../controllers/V1/propertyDescriptionController.js";
 const router = express.Router();
+router.post("/properties/generate-description", protect, generatePropertyDescription);
 
 // Single public buyer search endpoint for Explore Properties + location-aware Popular Properties.
 router.get("/properties/search", searchProperties);

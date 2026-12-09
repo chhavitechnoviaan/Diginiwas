@@ -177,13 +177,13 @@ const buildCategoryFilter = (tab, category) => {
   if (category) return { category };
   switch (String(tab || "").toLowerCase()) {
     case "buy":
-      return { transactionType: "Sale", category: { $in: ["Residential", "Sell"] } };
+      return { $or: [{transactionType:{$in:["Sale","Resale","New Booking","New Project"]}}, {listingType:{$in:["Sell","Sale"]}}] };
     case "rent":
       return { $or: [{ transactionType: "Rent" }, { category: "Rental" }] };
     case "plot":
-      return { category: "Plot/Land" };
+      return { $or: [{category:"Plot/Land"},{propertyType:/plot|land/i}] };
     case "commercial":
-      return { category: "Commercial" };
+      return { $or: [{category:"Commercial"},{buildingType:"Commercial"}] };
     default:
       return {};
   }
@@ -471,8 +471,8 @@ export const getHomeFeed = async (req, res) => {
     const byId = new Map(prepared.map((p) => [String(p._id), p.promotion]));
     const rankedProperties = rankProperties(prepared, location).map((p) => ({ ...p, promotion: byId.get(String(p._id)) }));
     const sortPromoted = (items, cityFirst = true) => [...items].sort((a, b) => {
-      if (distanceOrder(a,b)) return distanceOrder(a,b);
       if (cityFirst && Boolean(a.sameCity) !== Boolean(b.sameCity)) return a.sameCity ? -1 : 1;
+      if (distanceOrder(a,b)) return distanceOrder(a,b);
       if (Boolean(a.promotion.priorityPlacement) !== Boolean(b.promotion.priorityPlacement)) return a.promotion.priorityPlacement ? -1 : 1;
       if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
       return liveTimestamp(b) - liveTimestamp(a);

@@ -3670,7 +3670,7 @@ function SellerControlTower({
                         </p>
 
                         <p className="mt-1.5 text-[10px] font-semibold text-[#15966F]">
-                          View Partner →
+                          {partner.propertyCount ?? 0} properties · View Partner →
                         </p>
                       </button>
                     )

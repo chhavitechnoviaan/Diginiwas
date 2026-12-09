@@ -1969,10 +1969,11 @@ export default function PropertyDetails() {
 
       Swal.fire({
         icon: data?.duplicate ? "info" : "success",
-        title: data?.duplicate ? "Enquiry already active" : "Enquiry submitted",
+        title: data?.duplicate ? "Enquiry already active" : "Your enquiry has been sent",
+        confirmButtonText: "Got it",
         text: data?.duplicate
           ? "Your enquiry is already active for this property."
-          : "A DigiNiwas partner will contact you shortly.",
+          : "Your enquiry has been submitted. A verified DigiNiwas Partner will contact you about this property after assignment.",
       });
     } catch (error) {
       console.error("========== PROPERTY LEAD ERROR ==========");
