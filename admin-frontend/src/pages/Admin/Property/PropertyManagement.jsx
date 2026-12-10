@@ -23572,6 +23572,9 @@ function PropertyPreview({ open, property, onClose }) {
                   <DetailCard
                     label="Creator ID"
                     value={
+                      property.addedBy?.publicId ||
+                      property.addedBy?.sellerId ||
+                      property.addedBy?.partnerId ||
                       property.addedBy?.userId ||
                       property.addedBy?.id ||
                       property.createdBy?.id ||

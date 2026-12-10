@@ -1,3 +1,4 @@
+import { creatorSearchClauses, enrichAdminCreators } from "../utils/getPropertyCreator.js";
 import mongoose from "mongoose";
 import { normalizePropertyImages } from "../utils/propertyImages.js";
 
@@ -56,7 +57,7 @@ export const normalizeUnifiedProperty = (doc = {}) => {
   const location = doc.location || {};
   const createdBy = doc.createdBy || {};
   const addedBy = doc.addedBy || {};
-  const role = toTitleRole(addedBy.role || createdBy.role);
+  const role = toTitleRole(createdBy.id ? createdBy.role : addedBy.role || createdBy.role);
   const city = doc.city || location.city || "";
   const locality = doc.locality || location.locality || "";
   const address = doc.address || location.address || "";
@@ -133,7 +134,7 @@ export const normalizeUnifiedProperty = (doc = {}) => {
     description: doc.description || "",
     addedBy: {
       ...(addedBy || {}),
-      userId: addedBy.userId || createdBy.id || null,
+      userId: createdBy.id || addedBy.userId || null,
       role,
       name: addedBy.name || createdBy.name || "",
       email: addedBy.email || createdBy.email || "",
@@ -151,7 +152,7 @@ export const getPropertyCollection = () => {
   return mongoose.connection.db.collection(COLLECTION_NAME);
 };
 
-export const buildUnifiedAdminQuery = ({ role, status, city, search } = {}) => {
+export const buildUnifiedAdminQuery = async ({ role, status, city, search } = {}) => {
   const clauses = [
     { isActive: { $ne: false } },
     { deletedByAccount: { $ne: true } },
@@ -185,7 +186,8 @@ export const buildUnifiedAdminQuery = ({ role, status, city, search } = {}) => {
     clauses.push({ $or: [
       { title: rx }, { propertyId: rx }, { city: rx }, { "location.city": rx },
       { locality: rx }, { "location.locality": rx }, { address: rx }, { "location.address": rx },
-      { "addedBy.name": rx }, { "addedBy.partnerId": rx }, { "createdBy.role": rx },
+      { "addedBy.name": rx }, { "addedBy.partnerId": rx }, { "addedBy.sellerId": rx }, { "createdBy.role": rx },
+      ...await creatorSearchClauses(rx),
       { propertyType: rx }, { category: rx },
     ] });
   }
@@ -199,7 +201,7 @@ export const findUnifiedProperties = async (query = {}, options = {}) => {
   if (Number.isFinite(options.skip)) cursor.skip(options.skip);
   if (Number.isFinite(options.limit)) cursor.limit(options.limit);
   const docs = await cursor.toArray();
-  return docs.map(normalizeUnifiedProperty);
+  return enrichAdminCreators(docs.map(normalizeUnifiedProperty));
 };
 
 export const findUnifiedPropertyById = async (id) => {
@@ -321,7 +323,7 @@ export const getUnifiedLiveProperties = async ({
     collection.countDocuments(query),
   ]);
 
-  const properties = docs.map(normalizeUnifiedProperty);
+  const properties = docs.map(normalizeUnifiedProperty).map(withoutPrivateCreator);
   return {
     properties,
     count: properties.length,
@@ -331,3 +333,16 @@ export const getUnifiedLiveProperties = async ({
   };
 };
 
+
+export function withoutPrivateCreator(doc) {
+  if (!doc) return doc;
+  const result = {...doc};
+  for (const key of ["addedBy","createdBy","assignedPartner"]) {
+    if (result[key] && typeof result[key] === "object" && !result[key]._bsontype) {
+      const {email,phone,mobile,name, ...rest} = result[key];
+      result[key] = key === "assignedPartner" ? {...rest, name} : rest;
+    }
+  }
+  for (const key of ["creatorEmail","creatorPhone","creatorName","createdByName","addedByName","createdByEmail","createdByPhone","addedByEmail","addedByPhone"]) delete result[key];
+  return result;
+}

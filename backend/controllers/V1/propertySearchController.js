@@ -1,3 +1,4 @@
+import { withoutPrivateCreator } from "../../services/unifiedPropertyService.js";
 import {
   getPropertyCollection,
   normalizeUnifiedProperty,
@@ -254,7 +255,7 @@ const buildClauses = (query = {}, { includeCity = true } = {}) => {
 };
 
 const normalizeForResponse = (doc, location) => {
-  const property = normalizeUnifiedProperty(doc);
+  const property = withoutPrivateCreator(normalizeUnifiedProperty(doc));
   const loc = propertyLocation(doc);
   const distanceKm = distanceBetween(location,loc);
   const sameCity = Boolean(cityKey(location?.city) && cityKey(location.city) === cityKey(loc.city));

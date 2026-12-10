@@ -1,11 +1,11 @@
-import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
+import { verifiedPropertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import Property from "../../models/Property.js";
 import generatePropertyId from "../../utils/generatePropertyId.js";
 import cloudinary from "../../services/firebaseMediaStorage.js";
 
 export const addProperty = async (req, res) => {
   try {
-    const creator = propertyCreator(req.user);
+    const creator = await verifiedPropertyCreator(req.user);
     const normalized = normalizeCreationFields(req.body);
     const propertyId = await generatePropertyId();
 

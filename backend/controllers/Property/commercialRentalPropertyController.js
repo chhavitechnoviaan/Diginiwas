@@ -1,4 +1,4 @@
-import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
+import { verifiedPropertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import CommercialRentalProperty, { COMMERCIAL_RENTAL_ENUMS } from "../../models/CommercialRentalProperty.js";
 import cloudinary from "../../services/firebaseMediaStorage.js";
 
@@ -129,7 +129,7 @@ export const createCommercialRentalProperty = async (req, res) => {
       : (Array.isArray(payload.documents) ? payload.documents : undefined);
 
     const user = req.user || {};
-    const creator = propertyCreator(req.user);
+    const creator = await verifiedPropertyCreator(req.user);
 
     delete payload.videoUrl;
     delete payload.existingImages;

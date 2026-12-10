@@ -930,7 +930,7 @@ export const getDraftPropertiesApi = async ({ search = "" } = {}) => {
 
 export const getPropertyByIdApi = async (id) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/newproperties/${id}`, {
+    const response = await axios.get(`${API_BASE_URL}/newproperties/admin/${id}`, {
       headers: { ...getAuthHeaders() },
     });
     return {

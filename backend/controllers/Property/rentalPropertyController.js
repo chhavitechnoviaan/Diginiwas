@@ -1,4 +1,4 @@
-import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
+import { verifiedPropertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import RentalProperty, { RENTAL_ENUMS } from "../../models/RentalProperty.js";
 
 const parsePayload = (body = {}) => {
@@ -171,7 +171,7 @@ export const createRentalProperty = async (req, res) => {
         : Array.isArray(payload.documents)
           ? payload.documents.slice(0, 3)
           : [],
-      createdBy: propertyCreator(req.user),
+      createdBy: await verifiedPropertyCreator(req.user),
     });
 
     return res.status(201).json({

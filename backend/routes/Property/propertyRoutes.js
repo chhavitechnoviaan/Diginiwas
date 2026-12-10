@@ -46,7 +46,7 @@ import {
 } from "../../controllers/Property/unifiedPropertyController.js";
 
 import {
-  protect,
+  protect, requireAdmin,
 } from "../../middleware/authMiddleware.js";
 
 import upload from "../../middleware/propertyUpload.js";
@@ -99,6 +99,7 @@ router.post(
 
 router.get(
   "/all",
+  protect, requireAdmin,
   getUnifiedAdminProperties
 );
 
@@ -108,6 +109,7 @@ router.get(
 
 router.get(
   "/admin",
+  protect, requireAdmin,
   getUnifiedAdminProperties
 );
 
@@ -203,6 +205,7 @@ router.patch(
 // IMPORTANT: Dynamic /:id should remain near bottom
 // ======================================================
 
+router.get("/admin/:id", protect, requireAdmin, getUnifiedAdminPropertyById);
 router.get(
   "/:id",
   getUnifiedAdminPropertyById

@@ -29,3 +29,11 @@ export function explicitBoolean(value, fallback = false) {
   if (value === undefined || value === null) return fallback;
   return value === true || value === 'true' || value === 1 || value === '1';
 }
+
+export async function verifiedPropertyCreator(user) {
+  const identity = propertyCreator(user);
+  const { getPropertyCreator } = await import("./getPropertyCreator.js");
+  const account = await getPropertyCreator(identity.id, identity.role);
+  if (!account) throw Object.assign(new Error("Property creator account not found"), {status:404});
+  return identity;
+}

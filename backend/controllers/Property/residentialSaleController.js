@@ -1,4 +1,4 @@
-import { propertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
+import { verifiedPropertyCreator, normalizeCreationFields, explicitBoolean } from "../../utils/propertyCreationIdentity.js";
 import ResidentialSaleProperty, { RESIDENTIAL_SALE_ENUMS } from "../../models/ResidentialSaleProperty.js";
 
 const parsePayload = (body = {}) => {
@@ -180,7 +180,7 @@ export const createProperty = async (req, res) => {
 
     const data = {
       ...payload,
-      createdBy: propertyCreator(req.user),
+      createdBy: await verifiedPropertyCreator(req.user),
       media,
       video: videoMedia[0]?.url || payload.video || "",
       videoLink: videoMedia[0]?.url || payload.videoLink || "",

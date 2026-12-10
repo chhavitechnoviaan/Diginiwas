@@ -1,3 +1,5 @@
+import { enrichAdminCreators } from "../../utils/getPropertyCreator.js";
+import { withoutPrivateCreator } from "../../services/unifiedPropertyService.js";
 import mongoose from "mongoose";
 import {
   buildUnifiedAdminQuery,
@@ -177,7 +179,7 @@ const prepareUpdate = (body, existing, files) => {
 
 export const getUnifiedAdminProperties = async (req, res) => {
   try {
-    const query = buildUnifiedAdminQuery(req.query);
+    const query = await buildUnifiedAdminQuery(req.query);
     const [properties, all] = await Promise.all([
       findUnifiedProperties(query, { sort: { createdAt: -1 } }),
       findUnifiedProperties({}, { sort: { createdAt: -1 } }),
@@ -210,7 +212,8 @@ export const getUnifiedAdminPropertyById = async (req, res) => {
   try {
     const property = await findUnifiedPropertyById(req.params.id);
     if (!property) return res.status(404).json({ success: false, message: "Property not found" });
-    return res.json({ success: true, data: property });
+    const admin = String(req.user?.role || "").toLowerCase() === "admin";
+    return res.json({ success: true, data: admin ? (await enrichAdminCreators([property]))[0] : withoutPrivateCreator(property) });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Failed to get property", error: error.message });
   }
