@@ -1,6 +1,7 @@
 import { enrichAdminCreators } from "../../utils/getPropertyCreator.js";
 import { withoutPrivateCreator } from "../../services/unifiedPropertyService.js";
 import mongoose from "mongoose";
+import { normalizePropertyImages } from "../../utils/propertyImages.js";
 import {
   buildUnifiedAdminQuery,
   findUnifiedProperties,
@@ -134,11 +135,34 @@ const prepareUpdate = (body, existing, files) => {
     if (body.media) set.media = body.media;
   }
 
-  if (files?.images?.length) {
-    const uploaded = normalizeUploadedImages(files.images);
-    const existingImages = existing?.media?.images || existing?.images || [];
-    if (["NewProperty"].includes(source)) set.images = [...existingImages, ...uploaded];
-    else set.media = { ...(existing.media || {}), images: [...existingImages, ...uploaded] };
+  // An explicitly supplied empty array means remove every existing image.
+  if (body.existingImages !== undefined || files?.images?.length) {
+    const current = normalizePropertyImages(existing);
+    let retained = current;
+    if (body.existingImages !== undefined) {
+      const requested = typeof body.existingImages === "string"
+        ? JSON.parse(body.existingImages) : body.existingImages;
+      if (!Array.isArray(requested)) throw new Error("existingImages must be an array");
+      const urls = new Set(requested.map(image => typeof image === "string" ? image : image?.url));
+      retained = current.filter(image => urls.has(image.url));
+      // Preserve multiplicity when identical URLs appear more than once.
+      const remaining = requested.map(image => typeof image === "string" ? image : image?.url);
+      retained = retained.filter(image => {
+        const index = remaining.indexOf(image.url);
+        if (index < 0) return false;
+        remaining.splice(index, 1);
+        return true;
+      });
+    }
+    const images = [...retained, ...normalizeUploadedImages(files?.images || [])];
+    const cover = images.findIndex(image => image.isCover);
+    const finalImages = images.map((image, index) => ({
+      ...image, isCover: index === (cover < 0 ? 0 : cover),
+    }));
+    if (source === "NewProperty" || Array.isArray(existing.images)) set.images = finalImages;
+    if (source !== "NewProperty" || Array.isArray(existing.media?.images)) {
+      set.media = { ...(existing.media || {}), ...(set.media || {}), images: finalImages };
+    }
   }
 
   const requestedVideoUrl = typeof body.videoUrl === "string"
