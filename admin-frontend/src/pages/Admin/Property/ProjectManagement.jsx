@@ -72,9 +72,26 @@ function Modal({ title, subtitle, onClose, busy, children }) {
     </div>
   );
 }
+async function uploadCover(id, file) {
+  if (!file) return;
+  const data = new FormData();
+  data.append("coverImage", file);
+  await api.post(`/projects/${id}/cover`, data, {headers: {"Content-Type": "multipart/form-data"}});
+}
 export function ProjectForm({ value, onChange }) {
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!value.coverFile) { setPreview(value.coverImage || ""); return; }
+    const url = URL.createObjectURL(value.coverFile);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [value.coverFile, value.coverImage]);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      <label className="sm:col-span-2 text-sm font-medium">Project Cover Photo
+        {preview && <img src={preview} alt="Project cover preview" className="my-2 h-40 w-full rounded-lg object-cover" />}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className={field} onChange={e => onChange({...value, coverFile:e.target.files?.[0] || null})} />
+      </label>
       {[
         ["title", "Project Title", "e.g. Jaipur Residency"],
         ["ownerName", "Project Owner Name", "Enter owner name"],
@@ -139,10 +156,11 @@ export function AddToProject({ ids, onDone, onClose }) {
           e.preventDefault();
           setBusy(true);
           try {
-            await api.post(
+            const response = await api.post(
               existing ? `/projects/${existing}/properties` : "/projects",
-              existing ? { propertyIds: ids } : { ...form, propertyIds: ids },
+              existing ? { propertyIds: ids } : { title:form.title, ownerName:form.ownerName, location:form.location, propertyIds: ids },
             );
+            if (!existing) await uploadCover(response.data.data._id, form.coverFile);
             onDone();
           } catch (e) {
             Swal.fire("Error", message(e), "error");
@@ -319,6 +337,7 @@ export default function ProjectManagement() {
                     action(() => Promise.resolve(), p._id);
                   }}
                 >
+                  {p.image && <img src={p.image} alt="" className="mb-2 h-28 w-full rounded-lg object-cover" />}
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-medium break-all">{p.title}</span>
                     <Status value={p.status} />
@@ -393,6 +412,7 @@ export default function ProjectManagement() {
                         setForm({
                           title: current.title,
                           ownerName: current.ownerName,
+                          coverImage: current.coverImage,
                           location: current.location,
                         });
                         setEditing("edit");
@@ -549,8 +569,9 @@ export default function ProjectManagement() {
                 action(async () => {
                   const r =
                     editing === "edit"
-                      ? await api.patch(`/projects/${current._id}`, form)
-                      : await api.post("/projects", form);
+                      ? await api.patch(`/projects/${current._id}`, {title:form.title,ownerName:form.ownerName,location:form.location})
+                      : await api.post("/projects", {title:form.title,ownerName:form.ownerName,location:form.location});
+                  await uploadCover(r.data.data._id, form.coverFile);
                   setEditing(null);
                   setSelected("");
                   await load(r.data.data._id);

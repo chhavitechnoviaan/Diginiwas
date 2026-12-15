@@ -27,9 +27,9 @@ function MiniBarChart({ bars, barColor }) {
   );
 }
 
-function StatCard({ label, value, barColor, bars }) {
+function StatCard({ label, value, barColor, bars, onClick }) {
   return (
-    <div className="flex min-h-[160px] flex-col justify-between rounded-2xl bg-white p-5 shadow-sm">
+    <button type="button" onClick={onClick} className="flex min-h-[160px] flex-col justify-between rounded-2xl bg-white p-5 text-left shadow-sm hover:ring-2 hover:ring-teal-500">
       <div className="flex items-start justify-between">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100"><BsBarChartFill size={18} className="text-gray-500" /></div>
         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-teal-700">Live data</span>
@@ -39,7 +39,7 @@ function StatCard({ label, value, barColor, bars }) {
         <p className="mt-0.5 text-2xl font-bold" style={{ color: DARK }}>{value}</p>
         <MiniBarChart bars={bars} barColor={barColor} />
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -115,7 +115,7 @@ export default function Dashboard() {
       {summaryError && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{summaryError}</div>}
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {statCards.map((card) => <StatCard key={card.label} {...card} />)}
+        {statCards.map((card) => <StatCard key={card.label} {...card} onClick={() => navigate(({"Live Properties":"/property-management","Verified Partners":"/partners","Registered Users":"/user","Total Buyers":"/buyer-dashboard","Total Sellers":"/sellers"})[card.label])} />)}
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">

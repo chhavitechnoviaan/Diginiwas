@@ -1120,7 +1120,7 @@ const residentialSalePropertySchema = new Schema(
       type: String,
       enum: RESIDENTIAL_SALE_ENUMS.bhkTypes,
       required: function () {
-        return this.status !== "Draft";
+        return this.status !== "Draft" && !/plot/i.test(this.propertyType || "");
       },
       index: true,
     },

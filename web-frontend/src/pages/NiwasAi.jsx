@@ -1264,7 +1264,7 @@
 //   const messages = activeChat.messages;
 //   useEffect(() => {
 //     let mounted = true;
-//     axios.get(`${import.meta.env.VITE_API_URL}/api/properties`).then((res) => {
+//     axios.get(`${(import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "")}/api/v1/properties/search`, {params:{mode:"ai",city:localStorage.getItem("diginiwas.selectedCity")||undefined,limit:6}}).then((res) => {
 //       const list = res?.data?.properties || res?.data?.data || [];
 //       if (mounted) setPopularProperties(Array.isArray(list) ? list.filter((p) => p && (p.media?.images?.length || p.images?.length || p.image)).slice(0, 6) : []);
 //     }).catch(() => {});
@@ -1361,6 +1361,7 @@
 //       );
 
 //       const data = res.data;
+      // if (Array.isArray(data.properties)) setPopularProperties(data.properties.slice(0,6));
 //       const newSessionId = data.session_id || res.headers["x-session-id"];
 
 //       const assistantMsg = {
@@ -2710,7 +2711,7 @@ function PropertyCard({ property, isSelected, onSelect }) {
         <img
           src={
             property.image ||
-            property.images?.[0] ||
+            property.images?.[0]?.url || property.images?.[0] ||
             "https://via.placeholder.com/400x300"
           }
           alt={property.title || property.project_name || "Property"}
@@ -2719,6 +2720,7 @@ function PropertyCard({ property, isSelected, onSelect }) {
         <div className="absolute bottom-2 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#0F2E46] shadow">
           {property.price_label || formatPrice(property.price)}
         </div>
+        {(property.promotion?.featured || property.featured || property.trending) && <span className="absolute top-2 left-2 rounded-full bg-white px-2 py-1 text-xs font-bold">{property.promotion?.featured || property.featured ? "Featured Property" : "Trending"}</span>}
         {property.verified && (
           <div className="absolute top-2 right-2 rounded-full bg-[#1CB46D] px-2.5 py-0.5 text-[10px] font-bold text-white shadow">
             Verified
@@ -2768,18 +2770,6 @@ function ChatMessage({ message, selectedProperty, onSelectProperty }) {
           isUser ? "items-end" : "items-start"
         } max-w-[85%]`}
       >
-        <div
-          className={`inline-block px-4 py-3 shadow-sm ${
-            isUser
-              ? "rounded-2xl rounded-br-sm bg-[#0F2E46] text-white"
-              : "rounded-2xl rounded-bl-sm bg-gray-100 text-gray-800"
-          }`}
-        >
-          <div className="whitespace-pre-line text-sm leading-relaxed">
-            {message.text || message.content}
-          </div>
-        </div>
-
         {/* Render Properties Cards */}
         {message.properties?.length > 0 && (
           <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
@@ -2793,6 +2783,18 @@ function ChatMessage({ message, selectedProperty, onSelectProperty }) {
             ))}
           </div>
         )}
+
+        <div
+          className={`inline-block px-4 py-3 shadow-sm ${
+            isUser
+              ? "rounded-2xl rounded-br-sm bg-[#0F2E46] text-white"
+              : "rounded-2xl rounded-bl-sm bg-gray-100 text-gray-800"
+          }`}
+        >
+          <div className="whitespace-pre-line text-sm leading-relaxed">
+            {message.text || message.content}
+          </div>
+        </div>
 
         {/* Render Cited Sources */}
         {message.sources?.length > 0 && (
@@ -2997,7 +2999,7 @@ export default function NiwasAi() {
   const messages = activeChat.messages;
   useEffect(() => {
     let mounted = true;
-    axios.get(`${import.meta.env.VITE_API_URL}/api/properties`).then((res) => {
+    axios.get(`${(import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "")}/api/v1/properties/search`, {params:{mode:"ai",city:localStorage.getItem("diginiwas.selectedCity")||undefined,limit:6}}).then((res) => {
       const list = res?.data?.properties || res?.data?.data || [];
       if (mounted) setPopularProperties(Array.isArray(list) ? list.filter((p) => p && (p.media?.images?.length || p.images?.length || p.image)).slice(0, 6) : []);
     }).catch(() => {});
@@ -3094,6 +3096,7 @@ export default function NiwasAi() {
       );
 
       const data = res.data;
+      if (Array.isArray(data.properties)) setPopularProperties(data.properties.slice(0,6));
       const newSessionId = data.session_id || res.headers["x-session-id"];
 
       const assistantMsg = {
@@ -3435,7 +3438,7 @@ export default function NiwasAi() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#1CB46D]">Discover with AI</p>
-            <h3 className="mt-1 text-base font-extrabold text-[#0F2E46]">Niwas AI Suggested</h3>
+            <h3 className="mt-1 text-base font-extrabold text-[#0F2E46]">Niwas AI Suggested Properties</h3>
           </div>
           <Sparkles size={20} className="text-[#1CB46D]" />
         </div>

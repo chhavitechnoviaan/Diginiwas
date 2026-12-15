@@ -1214,6 +1214,7 @@
 //   getCreditProduct,
 // } from "../../services/creditPricingService.js";
 // import { debitPartnerWallet } from "../../services/creditWalletService.js";
+// import { notifyUser } from "../../services/notificationService.js";
 // import { notifyAdmins } from "../../services/adminNotificationService.js";
 // const ACTIVE_DUPLICATE_STATUSES = [
 //   "Lead_Created",
@@ -2643,7 +2644,7 @@
 //       success: true,
 //       message: `Lead unlocked successfully for ${cost} credits`,
 //       data: {
-//         lead: shapeLeadForPartner(lead, requester),
+//         lead: await shapeLeadForPartner(lead, requester),
 //         wallet: debitResult?.wallet || debitResult?.partner?.creditWallet || null,
 //         creditTransaction: debitResult?.transaction || null,
 //         pricing: {
@@ -2744,7 +2745,7 @@
 
 //     return res.json({
 //       success: true,
-//       data: leads.map((lead) => shapeLeadForPartner(lead, partner)),
+//       data: await Promise.all(leads.map((lead) => shapeLeadForPartner(lead, partner))),
 //       pagination: {
 //         page: pageNo,
 //         limit: limitNo,
@@ -2796,7 +2797,7 @@
 //       return res.status(403).json({ success: false, message: "You are not allowed to view this lead" });
 //     }
 
-//     return res.json({ success: true, data: shapeLeadForPartner(lead, partner) });
+//     return res.json({ success: true, data: await shapeLeadForPartner(lead, partner) });
 //   } catch (error) {
 //     return respondError(res, error, "Unable to fetch partner lead details");
 //   }
@@ -2810,6 +2811,7 @@
 // export const allocateLeadToSubPartner = async (req, res) => {
 //   try {
 //     const { teamPartnerId, subPartnerId, remarks = "", actor = {} } = req.body;
+//     if(String(req.user?.id)!==String(teamPartnerId)) return res.status(403).json({success:false,message:"Team owner access required"});
 
 //     if (!mongoose.Types.ObjectId.isValid(teamPartnerId) || !mongoose.Types.ObjectId.isValid(subPartnerId)) {
 //       return res.status(400).json({
@@ -3440,6 +3442,7 @@ import {
   getCreditProduct,
 } from "../../services/creditPricingService.js";
 import { debitPartnerWallet } from "../../services/creditWalletService.js";
+import { notifyUser } from "../../services/notificationService.js";
 import { notifyAdmins } from "../../services/adminNotificationService.js";
 const ACTIVE_DUPLICATE_STATUSES = [
   "Lead_Created",
@@ -4137,7 +4140,7 @@ const canPartnerSeeLead = (lead, partner) => {
   return false;
 };
 
-const shapeLeadForPartner = (leadLike, partner) => {
+const shapeLeadForPartner = async (leadLike, partner) => {
   const raw = typeof leadLike?.toObject === "function" ? leadLike.toObject() : { ...leadLike };
   const consent = Boolean(raw?.buyer?.consentVerified);
   const unlocked = Boolean(raw?.isUnlockedByPartner);
@@ -4176,6 +4179,8 @@ const shapeLeadForPartner = (leadLike, partner) => {
     };
   }
 
+  const property = unlocked && raw.property?.propertyMongoId ? await Property.findById(raw.property.propertyMongoId).select("title status propertyVerificationStatus").lean() : null;
+  raw.propertyDetails = unlocked ? {propertyId:raw.property?.propertyMongoId,title:property?.title || raw.property?.title,available:property?.status === "Live" && property?.propertyVerificationStatus === "Verified"} : null;
   return raw;
 };
 
@@ -4660,9 +4665,10 @@ export const assignLeadPartner =
         role: "Admin",
       };
 
+      const sameAssignment = String(lead.assignedPartner?.partnerMongoId) === String(partner._id) && lead.assignedPartner?.assignmentSource === "Lead";
       lead.assignedPartner = {
         ...propertyAssignedPartner,
-        assignedAt: new Date(),
+        assignedAt: sameAssignment ? lead.assignedPartner.assignedAt : new Date(),
         assignedBy: makeActor(adminActor),
         assignmentSource: "Lead",
       };
@@ -4680,6 +4686,7 @@ export const assignLeadPartner =
       );
 
       await lead.save();
+      await notifyUser({userId:partner._id,userRole:"partner",title:"New Lead Assigned",message:`Lead ${lead.leadId} for ${lead.property?.title || "property"}`,type:"LEAD_ASSIGNED",entityType:"Lead",entityId:lead._id,actionUrl:`/leads/${lead._id}`,eventKey:`lead:${lead._id}:assigned:${lead.assignedPartner.assignedAt?.getTime()}`});
 
       return res.json({
         success: true,
@@ -4904,7 +4911,7 @@ export const unlockLeadByPartner = async (req, res) => {
       success: true,
       message: `Lead unlocked successfully for ${cost} credits`,
       data: {
-        lead: shapeLeadForPartner(lead, requester),
+        lead: await shapeLeadForPartner(lead, requester),
         wallet: debitResult?.wallet || debitResult?.partner?.creditWallet || null,
         creditTransaction: debitResult?.transaction || null,
         pricing: {
@@ -5005,7 +5012,7 @@ export const getPartnerVisibleLeads = async (req, res) => {
 
     return res.json({
       success: true,
-      data: leads.map((lead) => shapeLeadForPartner(lead, partner)),
+      data: await Promise.all(leads.map((lead) => shapeLeadForPartner(lead, partner))),
       pagination: {
         page: pageNo,
         limit: limitNo,
@@ -5057,7 +5064,7 @@ export const getPartnerVisibleLeadById = async (req, res) => {
       return res.status(403).json({ success: false, message: "You are not allowed to view this lead" });
     }
 
-    return res.json({ success: true, data: shapeLeadForPartner(lead, partner) });
+    return res.json({ success: true, data: await shapeLeadForPartner(lead, partner) });
   } catch (error) {
     return respondError(res, error, "Unable to fetch partner lead details");
   }
@@ -5071,6 +5078,7 @@ export const getPartnerVisibleLeadById = async (req, res) => {
 export const allocateLeadToSubPartner = async (req, res) => {
   try {
     const { teamPartnerId, subPartnerId, remarks = "", actor = {} } = req.body;
+    if(String(req.user?.id)!==String(teamPartnerId)) return res.status(403).json({success:false,message:"Team owner access required"});
 
     if (!mongoose.Types.ObjectId.isValid(teamPartnerId) || !mongoose.Types.ObjectId.isValid(subPartnerId)) {
       return res.status(400).json({
@@ -5134,6 +5142,7 @@ export const allocateLeadToSubPartner = async (req, res) => {
     );
 
     await lead.save();
+    await notifyUser({userId:subPartner._id,userRole:"partner",title:"Lead Allocated",message:`Lead ${lead.leadId} for ${lead.property?.title||"property"}`,type:"LEAD_ASSIGNED",entityType:"Lead",entityId:lead._id,actionUrl:`/leads/${lead._id}`,eventKey:`lead:${lead._id}:allocated:${subPartner._id}`});
 
     return res.json({
       success: true,

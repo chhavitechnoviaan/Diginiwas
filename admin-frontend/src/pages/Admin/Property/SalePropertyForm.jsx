@@ -423,6 +423,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
 
   const isResidential = form.buildingType === "Residential";
   const isCommercial = form.buildingType === "Commercial";
+  const isPlot = /plot/i.test(form.propertyType);
   const propertyTypes = isResidential ? RESIDENTIAL_TYPES : COMMERCIAL_TYPES;
   const highlightOptions = isResidential ? RESIDENTIAL_HIGHLIGHTS : COMMERCIAL_HIGHLIGHTS;
   const set = (key, value) => setForm((p) => ({ ...p, [key]: value }));
@@ -771,6 +772,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
       e.propertyType = "Select property type";
     }
 
+    if ((form.latitude !== "" || form.longitude !== "") && (form.latitude === "" || form.longitude === "" || !Number.isFinite(Number(form.latitude)) || !Number.isFinite(Number(form.longitude)) || Math.abs(Number(form.latitude)) > 90 || Math.abs(Number(form.longitude)) > 180)) e.coordinates = "Enter valid latitude and longitude together";
     if (!form.city?.trim()) {
       e.city = "City is required";
     }
@@ -803,7 +805,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
       e.area = "Enter a valid area";
     }
 
-    if (!form.areaType) {
+    if (!isPlot && !form.areaType) {
       e.areaType = "Select area type";
     }
 
@@ -816,7 +818,10 @@ export default function SalePropertyForm({ onChangeListingType }) {
      STEP 1 — PROPERTY DETAILS
      BHK IS VALIDATED ONLY HERE
   ========================================================= */
-  if (step === 1) {
+  if (step === 1 && isPlot) {
+    if (!form.ownershipType) e.ownership = "Select ownership type";
+  }
+  if (step === 1 && !isPlot) {
     if (isResidential) {
       if (!form.availability) {
         e.availability = "Select availability";
@@ -1029,7 +1034,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
     areaDetails: [
       {
         value: Number(form.areaValue || 1),
-        type: form.areaType,
+        type: isPlot ? "Plot Area" : form.areaType,
         unit: form.areaUnit,
         display: true,
       },
@@ -1112,7 +1117,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
     //     }),
     ...(isResidential
   ? {
-      ...(String(form.bhk || "").trim()
+      ...(!isPlot && String(form.bhk || "").trim()
         ? {
             bhk: String(form.bhk).trim(),
           }
@@ -1234,9 +1239,9 @@ export default function SalePropertyForm({ onChangeListingType }) {
         ? await updateApi(draftId, buildFormData("Submitted"))
         : await createApi(buildFormData("Submitted"));
       await Swal.fire({
+        toast: true, position: "top-end", timer: 3500, showConfirmButton: false,
         icon: "success",
-        title: "Property submitted successfully",
-        text: `${result?.data?.propertyId || "Property"} has been submitted for review.`,
+        title: "Your property has been successfully submitted.",
         confirmButtonColor: "#1F4256",
       });
       setForm(initial);
@@ -1510,12 +1515,12 @@ export default function SalePropertyForm({ onChangeListingType }) {
                       />
                     </div>
                   </Field>
-                  <Field label="Price Per Sq. Ft.">
+                  <Field label={isPlot ? "Price Per Gaj (Gaj)" : "Price Per Sq. Ft."}>
                     <input
                       className={input}
                       type="number"
-                      value={form.pricePerSqFt}
-                      onChange={(e) => set("pricePerSqFt", e.target.value)}
+                      value={isPlot && form.pricePerSqFt !== "" ? Number(form.pricePerSqFt)*9 : form.pricePerSqFt}
+                      onChange={(e) => set("pricePerSqFt", isPlot && e.target.value !== "" ? Number(e.target.value)/9 : e.target.value)}
                       placeholder="Optional"
                     />
                   </Field>
@@ -1529,8 +1534,8 @@ export default function SalePropertyForm({ onChangeListingType }) {
                         placeholder="Area"
                       />
                       <Select
-                        value={form.areaType}
-                        onChange={(v) => set("areaType", v)}
+                        value={isPlot ? "Plot Area" : form.areaType}
+                        onChange={(v) => { if (!isPlot) set("areaType", v); }}
                         options={AREAS}
                       />
                       <Select
@@ -1657,7 +1662,8 @@ export default function SalePropertyForm({ onChangeListingType }) {
               </Card>
             </>
           )}
-          {step === 1 && (
+          {step === 1 && isPlot && (<Card title="Plot details"><div className="grid gap-5 md:grid-cols-2"><Field label="Ownership" required error={errors.ownership}><ChoiceButtons value={form.ownershipType} onChange={v=>set("ownershipType",v)} options={OWNERSHIP}/></Field><Field label="Facing"><Select value={form.facing} onChange={v=>set("facing",v)} options={FACINGS}/></Field><Field label="Connecting road width"><input className={input} type="number" min="0" value={form.roadWidth} onChange={e=>set("roadWidth",e.target.value)}/></Field><Field label="Road width unit"><Select value={form.roadUnit} onChange={v=>set("roadUnit",v)} options={UNITS}/></Field></div></Card>)}
+          {step === 1 && !isPlot && (
             <>
               <Card
                 title={`${form.buildingType} property details`}
@@ -2488,7 +2494,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
                         <DetailCardPreview label="BHK" value={form.bhk || "—"} />
                       )}
                       <DetailCardPreview label="Area" value={`${form.areaValue || "—"} ${form.areaUnit || ""}`} />
-                      <DetailCardPreview label="Possession" value={form.possessionStatus} />
+                      {!isPlot && <DetailCardPreview label="Possession" value={form.possessionStatus} />}
                     </div>
                   </div>
                 </section>

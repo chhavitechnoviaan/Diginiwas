@@ -25,7 +25,7 @@ import { BiTargetLock } from "react-icons/bi";
 import { RiRobot2Line } from "react-icons/ri";
 import niwasAi from "../../assets/images/niwas_ai.png";
 import homelogo from "../../assets/images/homelogo.png";
-import axios from "axios";
+import axios from "../../api/axios";
 import { useNavigate } from "react-router-dom";
 import ComingSoonVideo from "../../components/common/ComingSoonVideo";
 import ai from "../../assets/images/niwas_ai.png";
@@ -47,7 +47,7 @@ const slugifyPropertyTitle = (value = "") => String(value).toLowerCase().trim().
 const getPropertyPath = (property) => `/property/${encodeURIComponent(property?.propertyId || property?._id || "")}/${slugifyPropertyTitle(property?.title || "property")}`;
 
 const formatIndianCurrency = (amount) => {
-  const num = Number(amount);
+  const num = Number(amount?.amount ?? amount);
   if (!num || isNaN(num)) return "0";
 
   if (num >= 10000000) {
@@ -314,7 +314,7 @@ export default function NiwasAIFinds() {
   const fetchProperties = async () => {
     try {
       const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/api/properties`,
+        "/v1/properties/search", {params:{mode:"ai",city:localStorage.getItem("diginiwas.selectedCity")||undefined,limit:16}},
       );
 
       // API may return images under media.images while the legacy top-level
@@ -405,8 +405,7 @@ export default function NiwasAIFinds() {
                 <img src={ai} alt="Niwas AI" className="w-50 h-50 pt-2" />
               </span>
               <div className="rounded-xl border border-[#1f3a3f] bg-[#0a1a1f]/80 px-4 py-2 text-xs sm:text-sm text-gray-200 max-w-xs">
-                Sure! Here are some best 2BHK properties in Ambala near schools
-                under ₹30k
+                Explore suggested live properties in your selected location.
               </div>
             </div>
             {/* property cards */}

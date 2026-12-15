@@ -1171,6 +1171,9 @@ import {
 } from "../../../Services/partnerService";
 
 const TABS = [
+  ["All Applications", "All"],
+  ["Pending Email Verification", "Pending_Email_Verification"],
+  ["Pending Phone Verification", "Pending_Phone_Verification"],
   ["Applications", "Submitted"],
   ["Under Review", "Under_Review"],
   ["Action Required", "Action_Required"],
@@ -1212,7 +1215,7 @@ const accountTypeClass = (type) => {
 export default function PartnerApplications({ initialApplicationId = null }) {
   const [rows, setRows] = useState([]);
 
-  const [active, setActive] = useState("Submitted");
+  const [active, setActive] = useState("All");
 
   const [search, setSearch] = useState("");
 

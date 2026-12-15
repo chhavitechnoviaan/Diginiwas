@@ -286,6 +286,7 @@ const visitSchema = new mongoose.Schema(
       index: true,
     },
 
+    rescheduleRequests: { type: [new mongoose.Schema({ originalVisitAt: Date, proposedVisitAt: Date, reason: String, partnerId: mongoose.Schema.Types.ObjectId, requestedAt: Date, status: {type: String, enum: ["Pending", "Approved", "Rejected"]}, reviewedBy: mongoose.Schema.Types.ObjectId, reviewedAt: Date, finalVisitAt: Date, adminRemarks: String }, { _id: true })], default: [] },
     buyerSnapshot: {
       buyerCode: { type: String, default: "" },
       name: { type: String, default: "" },

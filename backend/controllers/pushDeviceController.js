@@ -1,5 +1,5 @@
 import PushDevice from '../models/PushDevice.js';
-const identity = req => ({ userId: req.user.id, userRole: String(req.user.role || '').toLowerCase() });
+const identity = req => ({ userId: req.user.id, userRole: (['agent','team_manager','agency_owner'].includes(req.user.role) ? 'partner' : String(req.user.role || '').toLowerCase()) });
 const allowed = req => ['buyer','seller','partner','admin'].includes(identity(req).userRole);
 export async function registerPushDevice(req, res) {
   if (!allowed(req)) return res.status(403).json({ success: false, message: 'Unsupported role' });

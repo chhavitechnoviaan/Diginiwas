@@ -1354,7 +1354,7 @@
 
 //   const [buildingType, setBuildingType] = useState("Residential");
 
-//   const [filters, setFilters] = useState(blankFilters);
+//   const [filters, setFilters] = useState(() => ({...blankFilters(), city: localStorage.getItem("diginiwas.selectedCity") || ""}));
 
 //   const [properties, setProperties] = useState([]);
 
@@ -1399,7 +1399,8 @@
 //   }, [properties, loading, error, total, page, filters, sort]);
 
 //   useEffect(() => {
-//     if (!seo) return; // Convert old /buyproperty-in-* and /rentproperty-in-* URLs to the new canonical SEO structure.
+//     if (seo?.city) localStorage.setItem("diginiwas.selectedCity", seo.city);
+    // if (!seo) return; // Convert old /buyproperty-in-* and /rentproperty-in-* URLs to the new canonical SEO structure.
 
 //     if (seo.legacy) {
 //       navigate(
@@ -1529,7 +1530,7 @@
 //     if (effectivePropertyType.length)
 //       params.set("propertyType", effectivePropertyType.join(","));
 //     if (forPopular) {
-//       params.delete("city");
+//       // Keep selected city for relevant fallback.
 //       params.delete("search");
 //       params.delete("page");
 //       params.set("limit", "16");
@@ -2643,7 +2644,7 @@
 //       />
 //          {" "}
 //       <ExplorePropertyHubs
-//         city={detectedLocation.city || filters.city}
+//         city={displayCity}
 //         locationStatus={locationStatus}
 //       />
 //        {" "}
@@ -4054,7 +4055,11 @@ export default function ExploreProperties() {
 
   const [buildingType, setBuildingType] = useState("Residential");
 
-  const [filters, setFilters] = useState(blankFilters);
+  const [filters, setFilters] = useState(() => ({...blankFilters(), city: localStorage.getItem("diginiwas.selectedCity") || ""}));
+  const [comparison, setComparison] = useState([]);
+  const comparisonRef = useRef(null);
+  const toggleComparison = (property) => setComparison(current => { const id = String(property.propertyId || property._id); return current.some(p => String(p.propertyId || p._id) === id) ? current.filter(p => String(p.propertyId || p._id) !== id) : current.length < 4 ? [...current, property] : current; });
+  useEffect(() => { if (comparison.length) comparisonRef.current?.scrollIntoView({block:"nearest", behavior:"smooth"}); }, [comparison]);
 
   const [properties, setProperties] = useState([]);
 
@@ -4104,6 +4109,7 @@ export default function ExploreProperties() {
   }, [properties, loading, error, total, page, filters, sort]);
 
   useEffect(() => {
+    if (seo?.city) localStorage.setItem("diginiwas.selectedCity", seo.city);
     if (!seo) return; // Convert old /buyproperty-in-* and /rentproperty-in-* URLs to the new canonical SEO structure.
 
     if (seo.legacy) {
@@ -4183,6 +4189,7 @@ export default function ExploreProperties() {
   }, [filters.search]);
 
   const chooseSuggestedCity = (city) => {
+    localStorage.setItem("diginiwas.selectedCity", city);
     setFilters((current) => ({ ...current, city, search: "" }));
     setCitySuggestionsOpen(false);
     setPage(1);
@@ -4248,6 +4255,14 @@ export default function ExploreProperties() {
       displayCity,
     ).trim();
     if (requestCity) params.set("city", requestCity);
+    if (detectedLocation.lat != null && detectedLocation.lng != null &&
+        detectedLocation.city?.trim().toLowerCase() === requestCity.toLowerCase()) {
+      params.set("nearby", "true");
+    } else {
+      params.delete("lat");
+      params.delete("lng");
+      params.delete("locationCity");
+    }
     Object.entries(filters).forEach(([key, value]) => {
       if (["city", "locality", "bedrooms", "propertyType"].includes(key))
         return;
@@ -4262,7 +4277,7 @@ export default function ExploreProperties() {
     if (effectivePropertyType.length)
       params.set("propertyType", effectivePropertyType.join(","));
     if (forPopular) {
-      params.delete("city");
+      // Keep selected city for relevant fallback.
       params.delete("search");
       params.delete("page");
       params.set("limit", "16");
@@ -5274,8 +5289,9 @@ export default function ExploreProperties() {
               </div>
             ) : (
               <div className="space-y-4">
+                <section ref={comparisonRef} className="overflow-x-auto rounded-xl bg-white p-3 border"><h3 className="font-bold">Compare Properties ({comparison.length}/4)</h3>{comparison.length > 0 && <table className="w-full text-sm"><tbody>{[["Property",p=>p.title],["Price",p=>String(getAmount(p,isRentProperty(p,listingType)?"Rent":"Buy"))],["Area",p=>`${p.area?.value || "—"} ${p.area?.unit || ""}`],["Type",p=>p.propertyType]].map(([label,read])=><tr key={label}><th className="p-2 text-left">{label}</th>{comparison.map(p=><td key={p.propertyId || p._id} className="p-2 min-w-28">{read(p)}</td>)}</tr>)}</tbody></table>}</section>
                 {properties.map((property) => (
-                  <PropertyListCard
+                  <div key={property._id || property.propertyId}><button type="button" className="mb-1 text-sm font-bold text-[#176A52]" disabled={comparison.length >= 4 && !comparison.some(p=>String(p.propertyId || p._id)===String(property.propertyId || property._id))} onClick={()=>toggleComparison(property)}>{comparison.some(p=>String(p.propertyId || p._id)===String(property.propertyId || property._id)) ? "Remove from comparison" : "Add to comparison"}</button><PropertyListCard
                     key={property._id || property.propertyId}
                     property={property}
                     listingType={listingType}
@@ -5286,7 +5302,7 @@ export default function ExploreProperties() {
                     onSelect={(p) =>
                       setSelectedId(String(p._id || p.propertyId))
                     }
-                  />
+                  /></div>
                 ))}
               </div>
             )}
@@ -5406,7 +5422,7 @@ export default function ExploreProperties() {
       />
          {" "}
       <ExplorePropertyHubs
-        city={detectedLocation.city || filters.city}
+        city={displayCity}
         locationStatus={locationStatus}
       />
        {" "}

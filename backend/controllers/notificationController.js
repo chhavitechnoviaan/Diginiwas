@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
-const owner = req => ({ userId: req.user.id, userRole: String(req.user.role || "").toLowerCase() });
+const owner = req => ({ userId: req.user.id, userRole: (["agent","team_manager","agency_owner","partner"].includes(String(req.user.role).toLowerCase()) ? "partner" : String(req.user.role || "").toLowerCase()) });
 export async function listNotifications(req, res) {
   try {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);

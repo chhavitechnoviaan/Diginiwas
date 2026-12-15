@@ -121,6 +121,7 @@ const normalizeProperty = (p = {}) => {
     longitude: Number(p.longitude ?? location.longitude),
     buildingType: p.buildingType || p.propertyCategory || "Residential",
     propertyType: p.propertyType || "Property",
+    pricePerGaj: /plot/i.test(p.propertyType || "") && Number(p.pricePerSqft ?? price?.pricePerSqFt) > 0 ? Number(p.pricePerSqft ?? price?.pricePerSqFt)*9 : null,
     listingType: p.listingType || p.category || "Buy",
     transactionType: p.transactionType || "",
     priceAmount: Number(
@@ -546,7 +547,7 @@ function SimilarPropertiesSection({ property, navigate }) {
 
   const goToProperty = (item) => {
     navigate(
-      getPropertyPath(item)
+      getPropertyPath(item), {state: {property: item}}
     );
   };
 
@@ -1429,6 +1430,8 @@ export default function PropertyDetails() {
 
       try {
         setError("");
+        setLoading(true);
+        setProperty(current => String(current?.propertyId || current?._id) === String(propertyId) ? current : null);
 
         // Keep the existing card data immediately available, then try the
         // property-detail APIs so the page stays useful with deep links too.
@@ -1477,13 +1480,13 @@ export default function PropertyDetails() {
           }
         }
 
-        if (!normalized && !property) {
+        if (!normalized) {
           throw new Error("Property details could not be loaded.");
         }
 
         if (mounted && normalized) setProperty(normalized);
       } catch (err) {
-        if (mounted && !property) {
+        if (mounted) {
           setError(
             err?.message || "Unable to load property details."
           );
@@ -1522,7 +1525,7 @@ export default function PropertyDetails() {
 
 
   useEffect(() => {
-    if (!property) return;
+    if (!property || String(property.propertyId || property._id) !== String(propertyId)) return;
 
     const canonicalSlug = slugifyPropertyTitle(property.title);
     const canonicalPath = `/property/${encodeURIComponent(property.propertyId || propertyId)}/${canonicalSlug}`;
@@ -1578,6 +1581,7 @@ export default function PropertyDetails() {
   const overviewFacts = property
     ? [
         ["Property Type", property.propertyType, Home],
+        ["Price Per Gaj (Gaj)", property.pricePerGaj ? formatIndianCurrency(property.pricePerGaj) : null, Landmark],
         ["Building Type", property.buildingType, Building2],
         ["Listing Type", priceInfo?.isRent ? "Rent" : "Buy", Landmark],
         ["Transaction", property.transactionType, CircleDot],
@@ -1968,12 +1972,13 @@ export default function PropertyDetails() {
       }
 
       Swal.fire({
+        toast: !data?.duplicate, position: "top-end", timer: data?.duplicate ? undefined : 4000, showConfirmButton: Boolean(data?.duplicate),
         icon: data?.duplicate ? "info" : "success",
         title: data?.duplicate ? "Enquiry already active" : "Your enquiry has been sent",
         confirmButtonText: "Got it",
         text: data?.duplicate
           ? "Your enquiry is already active for this property."
-          : "Your enquiry has been submitted. A verified DigiNiwas Partner will contact you about this property after assignment.",
+          : "Request submitted to our verified partner. We’ll contact you soon.",
       });
     } catch (error) {
       console.error("========== PROPERTY LEAD ERROR ==========");

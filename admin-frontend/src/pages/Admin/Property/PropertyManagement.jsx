@@ -4486,10 +4486,10 @@ function PropertyPreview({ open, property, onClose }) {
                     />
 
                     <DetailCard
-                      label="Price / Sq.Ft"
+                      label={/plot/i.test(property.propertyType || "") ? "Price Per Gaj (Gaj)" : "Price / Sq.Ft"}
                       value={
                         property.pricePerSqft
-                          ? money(property.pricePerSqft)
+                          ? money(Number(property.pricePerSqft) * (/plot/i.test(property.propertyType || "") ? 9 : 1))
                           : "—"
                       }
                     />

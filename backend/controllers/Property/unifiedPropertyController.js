@@ -55,8 +55,8 @@ const setCommonFields = (set, body, existing) => {
       if (body.locality !== undefined) set.locality = body.locality;
       if (body.address !== undefined) set.address = body.address;
       if (body.pinCode !== undefined) set.pinCode = body.pinCode;
-      if (body.latitude !== undefined) set.latitude = Number(body.latitude);
-      if (body.longitude !== undefined) set.longitude = Number(body.longitude);
+      if (body.latitude !== undefined) set.latitude = body.latitude === null || body.latitude === "" ? null : Number(body.latitude);
+      if (body.longitude !== undefined) set.longitude = body.longitude === null || body.longitude === "" ? null : Number(body.longitude);
     } else {
       const location = { ...(existing.location || {}), ...(body.location || {}) };
       for (const [key, value] of Object.entries(flatLocation)) {
@@ -67,9 +67,13 @@ const setCommonFields = (set, body, existing) => {
       set.location = location;
     }
   } else if (body.location) {
-    set.location = body.location;
+    set.location = {...(existing.location || {}), ...body.location};
   }
 
+  for (const [key,max] of [["latitude",90],["longitude",180]]) {
+    const target = set.location || set;
+    if (Object.hasOwn(target,key)) { const raw=target[key]; const v=raw===null||raw===""?null:Number(raw); if(v!==null&&(!Number.isFinite(v)||Math.abs(v)>max))throw new Error(`Invalid ${key}`); target[key]=v; }
+  }
   for (const key of ["propertyLength","propertyWidth"]) if (body[key] !== undefined) {const v=body[key] === "" || body[key]===null ? null : Number(body[key]); if(v!==null&&(!Number.isFinite(v)||v<=0))throw new Error("Invalid property dimension");set[key]=v;}
   if(body.dimensionUnit!==undefined){if(!["Feet","Meter"].includes(body.dimensionUnit))throw new Error("Invalid dimension unit");set.dimensionUnit=body.dimensionUnit;}
   if (body.title !== undefined) set.title = body.title;

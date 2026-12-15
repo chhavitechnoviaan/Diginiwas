@@ -1,5 +1,8 @@
 import { coordinate } from '../utils/publicProperty.js';
 import express from 'express';
+import multer from 'multer';
+import {firebaseMulterStorage} from '../middleware/firebaseMulterStorage.js';
+const coverUpload=multer({storage:firebaseMulterStorage({folder:'diginiwas/projects'}),limits:{fileSize:10*1024*1024,files:1},fileFilter:(_req,file,cb)=>cb(null,['image/jpeg','image/png','image/webp'].includes(file.mimetype))}).single('coverImage');
 import Project from '../models/Project.js';
 import {requireAdmin} from '../middleware/authMiddleware.js';
 import {getPropertyCollection} from '../services/unifiedPropertyService.js';
@@ -12,6 +15,7 @@ const fields=(body,create=false)=>{const out={};for(const key of ['title','owner
 router.get('/home/projects',wrap(async(req,res)=>ok(res,await publicProjects({location:{latitude:coordinate(req.query.lat,90),longitude:coordinate(req.query.lng,180),city:req.query.city}}))));
 router.get('/home/projects/:id',wrap(async(req,res)=>{const d=await projectDetails(await get(req.params.id,true),true,{location:{latitude:coordinate(req.query.lat ?? req.headers['x-user-latitude'],90),longitude:coordinate(req.query.lng ?? req.headers['x-user-longitude'],180),city:req.query.city}});if(!d.propertyCount)throw error('Project not found',404);ok(res,d);}));
 router.use('/projects',requireAdmin);
+router.post('/projects/:id/cover',wrap(async(req,res)=>{const p=await get(req.params.id);await new Promise((resolve,reject)=>coverUpload(req,res,e=>e?reject(error(e.message)):resolve()));if(!req.file)throw error('JPG, PNG or WEBP cover image required');p.coverImage=req.file.path;await p.save();ok(res,await projectDetails(p));}));
 router.post('/projects',wrap(async(req,res)=>{const properties=req.body.propertyIds===undefined||(Array.isArray(req.body.propertyIds)&&!req.body.propertyIds.length)?[]:await resolveProperties(req.body.propertyIds);const p=await Project.create({...fields(req.body,true),properties,createdBy:req.user.id});ok(res,await projectDetails(p),201);}));
 router.get('/projects',wrap(async(req,res)=>ok(res,await Promise.all((await Project.find().sort({createdAt:-1})).map(p=>projectDetails(p))))));
 router.get('/projects/available-properties',wrap(async(req,res)=>{ok(res,await availableProperties());}));

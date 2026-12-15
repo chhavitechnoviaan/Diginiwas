@@ -3437,6 +3437,7 @@ import {
   getVisitByIdApi,
   reviewVisitRequestApi,
   updateVisitStatusApi,
+  reviewRescheduleApi,
 } from "../../../Services/visitService";
 
 const TAB_VALUES = [
@@ -4815,7 +4816,8 @@ const reviewVisit = async (visit, action) => {
   );
 }
 
-function VisitDetailDrawer({ data, loading, onClose }) {
+function VisitDetailDrawer({ data, loading, onClose, onRefresh }) {
+  const [reviewBusy,setReviewBusy]=useState(false);
   const navigate = useNavigate();
   const visit = data?.visit;
   const property = data?.property;
@@ -4857,6 +4859,15 @@ function VisitDetailDrawer({ data, loading, onClose }) {
           </div>
         ) : visit ? (
           <div className="space-y-4 p-5">
+            {(visit.rescheduleRequests || []).slice().reverse().map(r => <section key={r._id} className="rounded-xl bg-white border p-4 space-y-3">
+              <h3 className="font-semibold text-[#173b45]">Visit Reschedule Request · {r.status}</h3>
+              <p>Original: {formatDate(r.originalVisitAt)} {formatTime(r.originalVisitAt)}</p>
+              <p>Proposed: {formatDate(r.proposedVisitAt)} {formatTime(r.proposedVisitAt)}</p>
+              <p>Requested: {formatDate(r.requestedAt)} {formatTime(r.requestedAt)}</p><p>Reason: {r.reason}</p>
+              {r.finalVisitAt && <p>Final: {formatDate(r.finalVisitAt)} {formatTime(r.finalVisitAt)}</p>}
+              {r.reviewedAt && <p>Reviewed: {formatDate(r.reviewedAt)} {formatTime(r.reviewedAt)} · {r.adminRemarks}</p>}
+              {r.status === "Pending" && <div className="flex gap-2">{["Approved","Rejected"].map(action=><button key={action} disabled={reviewBusy} className="rounded-lg border px-4 py-2 text-sm font-semibold" onClick={async()=>{const result=await Swal.fire({title:action==="Approved"?"Approve reschedule?":"Reject reschedule?",input:"textarea",inputLabel:"Admin remarks",showCancelButton:true});if(!result.isConfirmed)return;setReviewBusy(true);try{await reviewRescheduleApi(visit._id,r._id,{action,remarks:result.value||""});await onRefresh?.();}catch(e){Swal.fire("Unable to review",e.response?.data?.message||e.message,"error");}finally{setReviewBusy(false);}}}>{action==="Approved"?"Approve":"Reject"}</button>)}</div>}
+            </section>)}
             <div className="rounded-xl border border-[#DCE5E9] bg-white p-4 shadow-[0_4px_18px_rgba(15,47,69,0.04)]">
               <div className="flex items-start justify-between gap-3">
                 <div>

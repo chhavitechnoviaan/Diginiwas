@@ -1,6 +1,7 @@
 // import React from 'react'
 
 // import HeroSection from './home/HeroSection'
+// import ProjectDiscovery from './home/ProjectDiscovery'
 // import DigiNiwasPrpperty from './home/DigiNiwasProperty'
 // import NiwasAIFinds from './home/NiwasAiFind'
 // import DiginiwasWorks from './home/DigiNiwasWorks'
@@ -73,6 +74,7 @@
 import React from 'react'
 
 import HeroSection from './home/HeroSection'
+import ProjectDiscovery from './home/ProjectDiscovery'
 import DigiNiwasPrpperty from './home/DigiNiwasProperty'
 import NiwasAIFinds from './home/NiwasAiFind'
 import DiginiwasWorks from './home/DigiNiwasWorks'
@@ -134,6 +136,7 @@ const Home = () => {
 
         <NiwasAIFinds />
 
+        <ProjectDiscovery />
         <PropertyDiscoverySection variant="ai" title="Niwas AI Suggested Properties" subtitle="AI-curated live properties based on your current location and DigiNiwas inventory." compact />
 
         <HomeSellPropertyCTA />

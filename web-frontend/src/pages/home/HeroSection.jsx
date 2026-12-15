@@ -50,7 +50,7 @@ export default function HeroSection() {
 
   // 🔽 Location aur Property Type pass karne ke liye state object
   const [searchFilters, setSearchFilters] = useState({
-    city: "",
+    city: localStorage.getItem("diginiwas.selectedCity") || "",
     propertyType: "",
     transactionType: "",
     category: "",
@@ -60,6 +60,7 @@ export default function HeroSection() {
   const discoverySectionRef = useRef(null);
 
   const handlePropertySearch = (filters) => {
+    if (filters.city) localStorage.setItem("diginiwas.selectedCity", filters.city);
     setSearchFilters(filters);
 
     // Search ke baad property cards section tak smooth scroll.
@@ -226,7 +227,7 @@ const HERO_COMMERCIAL_TYPES = [
 // function LeftContent({ heroData, onSearch }) {
 //   const [transactionMode, setTransactionMode] = useState("Buy");
 //   const [buildingType, setBuildingType] = useState("Residential");
-//   const [location, setLocation] = useState("");
+//   const [location, setLocation] = useState(() => localStorage.getItem("diginiwas.selectedCity") || "");
 //   const [propertyType, setPropertyType] = useState("");
 //   const [searchError, setSearchError] = useState("");
 
@@ -388,7 +389,7 @@ const HERO_COMMERCIAL_TYPES = [
 function LeftContent({ heroData, onSearch }) {
   const [transactionMode, setTransactionMode] = useState("Buy");
   const [buildingType, setBuildingType] = useState("Residential");
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState(() => localStorage.getItem("diginiwas.selectedCity") || "");
   const [propertyType, setPropertyType] = useState("");
   const [searchError, setSearchError] = useState("");
   const [showCitySuggestions, setShowCitySuggestions] = useState(false);
@@ -453,6 +454,7 @@ function LeftContent({ heroData, onSearch }) {
 
   // Select a suggested city.
   const selectCity = (city) => {
+    localStorage.setItem("diginiwas.selectedCity", city.name);
     setLocation(city.name);
     setShowCitySuggestions(false);
     setActiveCityIndex(-1);

@@ -776,6 +776,7 @@ export const getVisitById = async (req, res) => {
       ? { _id: id }
       : { visitId: id };
 
+    if(req.user?.role !== "admin") { if(!["partner","agency_owner","agent","team_manager","buyer"].includes(req.user?.role)) return res.status(403).json({success:false,message:"Access denied"}); query[req.user.role === "buyer" ? "buyerId" : "partnerId"] = req.user.id; }
     const visit = await Visit.findOne(query).lean();
 
     if (!visit) {

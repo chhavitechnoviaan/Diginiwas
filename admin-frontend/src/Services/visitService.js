@@ -95,3 +95,5 @@ export const reviewSubAgentVisitByTeamOwnerApi = async (visitId, payload) => {
   const response = await axios.patch(`${VISIT_API}/${visitId}/team-review`, payload);
   return response.data;
 };
+
+export const reviewRescheduleApi = async (id, requestId, payload) => (await axios.patch(`/visits/${id}/reschedule-requests/${requestId}/review`,payload)).data;

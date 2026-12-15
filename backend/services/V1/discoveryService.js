@@ -177,12 +177,12 @@ export const rankPartners = async (items, location) => {
 
 export async function approvedPropertyPromotions() {
   const now = new Date();
-  const rows = await PromotionRequest.find({targetType:"PROPERTY",status:"Approved",approvedAt:{$lte:now},expiresAt:{$gt:now}}).select("propertyMongoId planSnapshot").lean();
+  const rows = await PromotionRequest.find({targetType:"PROPERTY",status:"Approved",approvedAt:{$lte:now},expiresAt:{$gt:now}}).select("propertyMongoId planSnapshot promotionType").lean();
   const map = new Map();
   for (const r of rows) {
     const key = String(r.propertyMongoId);
     const features = [...new Set([...(map.get(key)?.featureKeys || []), ...(r.planSnapshot?.features || []).map(x=>String(x).toUpperCase())])];
-    map.set(key,{sponsored:true,featured:true,boost:false,localityTop:false,score:10,featureKeys:features});
+    map.set(key,{sponsored:true,featured:true,boost: Boolean(map.get(key)?.boost || r.promotionType === "PROPERTY_BOOST" || features.includes("PROPERTY_BOOST")),localityTop:false,score:10,featureKeys:features});
   }
   return map;
 }
