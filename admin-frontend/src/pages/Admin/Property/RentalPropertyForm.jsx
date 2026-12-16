@@ -1422,6 +1422,7 @@
 
 
 
+import { ROAD_WIDTH_UNITS, loadRoadUnit, roadUnitError, buildConnectingRoadWidth } from "./connectingRoadWidth";
 import { useEffect, useState } from "react";
 import {
   FiArrowLeft,
@@ -1760,7 +1761,7 @@ export default function RentalPropertyForm({ onChangeListingType }) {
       try {
         const response = await getRentalPropertyByIdApi(editId);
         const p = response?.data || response;
-        setForm({ ...initial, title: p.title || "", propertyType: p.propertyType || "", buildingType: p.buildingType || "Residential", city: p.location?.city || "", state: p.location?.state || "", country: p.location?.country || "India", locality: p.location?.locality || "", society: p.location?.society || "", address: p.location?.address || "", pinCode: p.location?.pinCode || "", latitude: p.location?.latitude ?? "", longitude: p.location?.longitude ?? "", rentAmount: p.rent?.amount ?? "", rentFrequency: p.rent?.frequency || "Per Month", negotiable: Boolean(p.rent?.negotiable), maintenanceAmount: p.maintenance?.amount ?? "", maintenanceFrequency: p.maintenance?.frequency || "Monthly", includedInRent: Boolean(p.maintenance?.includedInRent), depositType: p.securityDeposit?.type || "Zero Deposit", depositAmount: p.securityDeposit?.amount ?? "", bhk: p.bhk || "", propertyLength:p.propertyLength??"",propertyWidth:p.propertyWidth??"",dimensionUnit:p.dimensionUnit||"Feet",areaValue: p.areaDetails?.[0]?.value ?? "", areaType: p.areaDetails?.[0]?.type || "Built-up Area", areaUnit: p.areaDetails?.[0]?.unit || "Sq. Ft.", additionalSpaces: p.additionalSpaces || [], availability: p.availability?.availableFrom || "Immediately", availableDate: p.availability?.availableDate || "", suitedFor: p.suitedFor || [], furnishingStatus: p.furnishing?.status || "", furnishingItems: (p.furnishing?.items || []).map((x) => x.name), bathrooms: p.specifications?.bathrooms ?? "", coveredParking: p.specifications?.coveredParking ?? 0, openParking: p.specifications?.openParking ?? 0, powerBackup: Boolean(p.specifications?.powerBackup), waterSources: p.specifications?.waterSources || [], liftAvailable: Boolean(p.specifications?.liftAvailable), locationAdvantages: p.specifications?.locationAdvantages || [], balconies: p.specifications?.balconies ?? 0, facing: p.specifications?.facing || "", view: p.specifications?.view || "", flooring: p.specifications?.flooring || "", roadWidth: p.specifications?.connectingRoadWidth?.value ?? "", roadUnit: p.specifications?.connectingRoadWidth?.unit || "Feet", totalFloors: p.specifications?.totalFloorCount ?? "", propertyFloor: p.specifications?.propertyFloor ?? "", towerBlock: p.specifications?.towerBlock || "", unitNo: p.specifications?.unitNo || "", keepUnitNoPrivate: Boolean(p.specifications?.keepUnitNoPrivate), amenities: p.amenities || [], highlights: p.propertyHighlights || [], oneLineDescription: p.oneLineDescription || "", description: p.description || "", videoLink: p.videoLink || p.media?.videos?.[0]?.url || "", tags: Array.isArray(p.tags) ? p.tags.join(", ") : "" });
+        setForm({ ...initial, title: p.title || "", propertyType: p.propertyType || "", buildingType: p.buildingType || "Residential", city: p.location?.city || "", state: p.location?.state || "", country: p.location?.country || "India", locality: p.location?.locality || "", society: p.location?.society || "", address: p.location?.address || "", pinCode: p.location?.pinCode || "", latitude: p.location?.latitude ?? "", longitude: p.location?.longitude ?? "", rentAmount: p.rent?.amount ?? "", rentFrequency: p.rent?.frequency || "Per Month", negotiable: Boolean(p.rent?.negotiable), maintenanceAmount: p.maintenance?.amount ?? "", maintenanceFrequency: p.maintenance?.frequency || "Monthly", includedInRent: Boolean(p.maintenance?.includedInRent), depositType: p.securityDeposit?.type || "Zero Deposit", depositAmount: p.securityDeposit?.amount ?? "", bhk: p.bhk || "", propertyLength:p.propertyLength??"",propertyWidth:p.propertyWidth??"",dimensionUnit:p.dimensionUnit||"Feet",areaValue: p.areaDetails?.[0]?.value ?? "", areaType: p.areaDetails?.[0]?.type || "Built-up Area", areaUnit: p.areaDetails?.[0]?.unit || "Sq. Ft.", additionalSpaces: p.additionalSpaces || [], availability: p.availability?.availableFrom || "Immediately", availableDate: p.availability?.availableDate || "", suitedFor: p.suitedFor || [], furnishingStatus: p.furnishing?.status || "", furnishingItems: (p.furnishing?.items || []).map((x) => x.name), bathrooms: p.specifications?.bathrooms ?? "", coveredParking: p.specifications?.coveredParking ?? 0, openParking: p.specifications?.openParking ?? 0, powerBackup: Boolean(p.specifications?.powerBackup), waterSources: p.specifications?.waterSources || [], liftAvailable: Boolean(p.specifications?.liftAvailable), locationAdvantages: p.specifications?.locationAdvantages || [], balconies: p.specifications?.balconies ?? 0, facing: p.specifications?.facing || "", view: p.specifications?.view || "", flooring: p.specifications?.flooring || "", roadWidth: p.specifications?.connectingRoadWidth?.value ?? "", roadUnit: loadRoadUnit(p.specifications?.connectingRoadWidth), totalFloors: p.specifications?.totalFloorCount ?? "", propertyFloor: p.specifications?.propertyFloor ?? "", towerBlock: p.specifications?.towerBlock || "", unitNo: p.specifications?.unitNo || "", keepUnitNoPrivate: Boolean(p.specifications?.keepUnitNoPrivate), amenities: p.amenities || [], highlights: p.propertyHighlights || [], oneLineDescription: p.oneLineDescription || "", description: p.description || "", videoLink: p.videoLink || p.media?.videos?.[0]?.url || "", tags: Array.isArray(p.tags) ? p.tags.join(", ") : "" });
         setImages((p.media?.images || []).map((x) => ({ ...x, preview: x.url, file: null })));
       } catch (e) {
         await Swal.fire({ icon: "error", title: "Unable to load property", text: e?.response?.data?.message || e.message, confirmButtonColor: "#1F4256" });
@@ -2020,10 +2021,7 @@ export default function RentalPropertyForm({ onChangeListingType }) {
       facing: form.facing || null,
       view: form.view || null,
       flooring: form.flooring || null,
-      connectingRoadWidth: {
-        value: form.roadWidth ? Number(form.roadWidth) : null,
-        unit: form.roadUnit,
-      },
+      connectingRoadWidth: buildConnectingRoadWidth(form),
       totalFloorCount: form.totalFloors ? Number(form.totalFloors) : null,
       propertyFloor: form.propertyFloor ? Number(form.propertyFloor) : null,
       towerBlock: form.towerBlock,
@@ -2051,6 +2049,12 @@ export default function RentalPropertyForm({ onChangeListingType }) {
   };
 
   const saveDraft = async () => {
+    const roadError = roadUnitError(form);
+    if (roadError) {
+      await Swal.fire({ icon: "warning", title: "Check connecting road width", text: roadError });
+      return false;
+    }
+
     try {
       setSaving(true);
       // Keep a local copy as a safety net; the backend also stores the Draft when the API call succeeds.
@@ -2088,6 +2092,12 @@ export default function RentalPropertyForm({ onChangeListingType }) {
   };
 
   const submit = async () => {
+    const roadError = roadUnitError(form);
+    if (roadError) {
+      await Swal.fire({ icon: "warning", title: "Check connecting road width", text: roadError });
+      return false;
+    }
+
     if (!validate()) return;
     try {
       setSaving(true);
@@ -2219,6 +2229,23 @@ export default function RentalPropertyForm({ onChangeListingType }) {
           })}
         </aside>
         <main className="space-y-5">
+          {step !== 2 && roadUnitError(form) && (
+            <Card title="Correct connecting road width">
+              <p className="mb-3 text-xs font-semibold text-rose-500">{roadUnitError(form)}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Connecting road width">
+                  <input className={input} type="number" min="0" step="any" value={form.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} />
+                </Field>
+                <Field label="Road width unit">
+                  <select className={input} value={form.roadUnit} onChange={(e) => set("roadUnit", e.target.value)}>
+                    <option value="">Select unit</option>
+                    {ROAD_WIDTH_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                  </select>
+                </Field>
+              </div>
+            </Card>
+          )}
+
           {step === 0 && (
             <>
               <Card
@@ -2695,7 +2722,7 @@ export default function RentalPropertyForm({ onChangeListingType }) {
                       onChange={(e) => set("unitNo", e.target.value)}
                     />
                   </Field>
-                  <Field label="Connecting Road">
+                  <Field label="Connecting Road" error={roadUnitError(form)}>
                     <div className="flex">
                       <input
                         type="number"
@@ -2708,8 +2735,8 @@ export default function RentalPropertyForm({ onChangeListingType }) {
                         value={form.roadUnit}
                         onChange={(e) => set("roadUnit", e.target.value)}
                       >
-                        <option>Feet</option>
-                        <option>Meter</option>
+                        <option value="">Select unit</option>
+                        {ROAD_WIDTH_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
                       </select>
                     </div>
                   </Field>

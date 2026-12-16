@@ -1,3 +1,4 @@
+import { ROAD_WIDTH_UNITS, loadRoadUnit, roadUnitError, buildConnectingRoadWidth } from "./connectingRoadWidth";
 import { useEffect, useMemo, useState } from "react";
 import {
   FiArrowLeft,
@@ -500,7 +501,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
           view: p.specifications?.view || "",
           flooring: p.specifications?.flooring || "",
           roadWidth: p.specifications?.connectingRoadWidth?.value ?? "",
-          roadUnit: p.specifications?.connectingRoadWidth?.unit || "Feet",
+          roadUnit: loadRoadUnit(p.specifications?.connectingRoadWidth),
           totalFloors: p.specifications?.totalFloorCount ?? "",
           propertyFloor: p.specifications?.propertyFloor ?? "",
           towerBlock: p.specifications?.towerBlock || "",
@@ -1070,10 +1071,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
       facing: form.facing || null,
       view: form.view || null,
       flooring: form.flooring || null,
-      connectingRoadWidth: {
-        value: form.roadWidth ? Number(form.roadWidth) : null,
-        unit: form.roadUnit,
-      },
+      connectingRoadWidth: buildConnectingRoadWidth(form),
       totalFloorCount: form.totalFloors ? Number(form.totalFloors) : null,
       propertyFloor:
         form.propertyFloor !== "" ? Number(form.propertyFloor) : null,
@@ -1187,6 +1185,13 @@ export default function SalePropertyForm({ onChangeListingType }) {
   };
 
   const saveDraft = async () => {
+    const roadError = roadUnitError(form);
+    if (roadError) {
+      setPreviewOpen(false);
+      await Swal.fire({ icon: "warning", title: "Check connecting road width", text: roadError });
+      return false;
+    }
+
     try {
       setSaving(true);
       const createApi = isResidential
@@ -1226,6 +1231,13 @@ export default function SalePropertyForm({ onChangeListingType }) {
   };
 
   const submit = async () => {
+    const roadError = roadUnitError(form);
+    if (roadError) {
+      setPreviewOpen(false);
+      await Swal.fire({ icon: "warning", title: "Check connecting road width", text: roadError });
+      return false;
+    }
+
     if (!validate()) return;
     try {
       setSaving(true);
@@ -1414,6 +1426,23 @@ export default function SalePropertyForm({ onChangeListingType }) {
           })}
         </aside>
         <main className="min-w-0 space-y-5">
+          {step !== 1 && roadUnitError(form) && (
+            <Card title="Correct connecting road width">
+              <p className="mb-3 text-xs font-semibold text-rose-500">{roadUnitError(form)}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Connecting road width">
+                  <input className={input} type="number" min="0" step="any" value={form.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} />
+                </Field>
+                <Field label="Road width unit">
+                  <select className={input} value={form.roadUnit} onChange={(e) => set("roadUnit", e.target.value)}>
+                    <option value="">Select unit</option>
+                    {ROAD_WIDTH_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                  </select>
+                </Field>
+              </div>
+            </Card>
+          )}
+
           {step === 0 && (
             <>
               <Card
@@ -1662,7 +1691,7 @@ export default function SalePropertyForm({ onChangeListingType }) {
               </Card>
             </>
           )}
-          {step === 1 && isPlot && (<Card title="Plot details"><div className="grid gap-5 md:grid-cols-2"><Field label="Ownership" required error={errors.ownership}><ChoiceButtons value={form.ownershipType} onChange={v=>set("ownershipType",v)} options={OWNERSHIP}/></Field><Field label="Facing"><Select value={form.facing} onChange={v=>set("facing",v)} options={FACINGS}/></Field><Field label="Connecting road width"><input className={input} type="number" min="0" value={form.roadWidth} onChange={e=>set("roadWidth",e.target.value)}/></Field><Field label="Road width unit"><Select value={form.roadUnit} onChange={v=>set("roadUnit",v)} options={UNITS}/></Field></div></Card>)}
+          {step === 1 && isPlot && (<Card title="Plot details"><div className="grid gap-5 md:grid-cols-2"><Field label="Ownership" required error={errors.ownership}><ChoiceButtons value={form.ownershipType} onChange={v=>set("ownershipType",v)} options={OWNERSHIP}/></Field><Field label="Facing"><Select value={form.facing} onChange={v=>set("facing",v)} options={FACINGS}/></Field><Field label="Connecting road width"><input className={input} type="number" min="0" value={form.roadWidth} onChange={e=>set("roadWidth",e.target.value)}/></Field><Field label="Road width unit" error={roadUnitError(form)}><Select value={form.roadUnit} onChange={v=>set("roadUnit",v)} options={ROAD_WIDTH_UNITS} placeholder="Select unit"/></Field></div></Card>)}
           {step === 1 && !isPlot && (
             <>
               <Card
@@ -2057,9 +2086,14 @@ export default function SalePropertyForm({ onChangeListingType }) {
                     <input
                       className={input}
                       type="number"
+                      min="0"
+                      step="any"
                       value={form.roadWidth}
                       onChange={(e) => set("roadWidth", e.target.value)}
                     />
+                  </Field>
+                  <Field label="Road width unit" error={roadUnitError(form)}>
+                    <Select value={form.roadUnit} onChange={(v) => set("roadUnit", v)} options={ROAD_WIDTH_UNITS} placeholder="Select unit" />
                   </Field>
                 </div>
                 <div className="mt-5">

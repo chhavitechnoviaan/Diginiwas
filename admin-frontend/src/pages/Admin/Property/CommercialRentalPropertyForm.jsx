@@ -1619,6 +1619,7 @@
 // }
 
 
+import { ROAD_WIDTH_UNITS, loadRoadUnit, roadUnitError, buildConnectingRoadWidth } from "./connectingRoadWidth";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {
   FiArrowLeft, FiArrowRight, FiCheck, FiChevronDown, FiHome, FiImage,
@@ -1768,7 +1769,7 @@ export default function CommercialRentalPropertyForm({ onBack, onChangeListingTy
           depositType: p.securityDeposit?.type || "One Month", depositAmount: p.securityDeposit?.amount ?? "", propertyLength:p.propertyLength??"",propertyWidth:p.propertyWidth??"",dimensionUnit:p.dimensionUnit||"Feet",areaValue: p.areaDetails?.[0]?.value ?? "", areaType: p.areaDetails?.[0]?.type || "Built-up Area", areaUnit: p.areaDetails?.[0]?.unit || "Sq. Ft.", companyLease: Boolean(p.companyLease),
           officeSpaceType: p.workspaceFacilities?.officeSpaceType || [], pantry: p.workspaceFacilities?.pantry || "None", personalWashroom: Boolean(p.workspaceFacilities?.personalWashroom), coveredParking: p.workspaceFacilities?.coveredParking ?? 0, openParking: p.workspaceFacilities?.openParking ?? 0, powerBackup: Boolean(p.workspaceFacilities?.powerBackup), liftAvailable: Boolean(p.workspaceFacilities?.liftAvailable),
           furnishingStatus: p.furnishing?.status || "", furnishingItems: (p.furnishing?.items || []).map((x) => x.name), bathrooms: p.specifications?.bathrooms ?? 0, waterSources: p.specifications?.waterSources || [], locationAdvantages: p.specifications?.locationAdvantages || [], balconies: p.specifications?.balconies ?? 0,
-          facing: p.specifications?.facing || "", view: p.specifications?.view || "", flooring: p.specifications?.flooring || "", roadWidth: p.specifications?.connectingRoadWidth?.value ?? "", roadUnit: p.specifications?.connectingRoadWidth?.unit || "Feet", totalFloors: p.specifications?.totalFloorCount ?? "", propertyFloor: p.specifications?.propertyFloor ?? "", towerBlock: p.specifications?.towerBlock || "", unitNo: p.specifications?.unitNo || "", keepUnitNoPrivate: Boolean(p.specifications?.keepUnitNoPrivate),
+          facing: p.specifications?.facing || "", view: p.specifications?.view || "", flooring: p.specifications?.flooring || "", roadWidth: p.specifications?.connectingRoadWidth?.value ?? "", roadUnit: loadRoadUnit(p.specifications?.connectingRoadWidth), totalFloors: p.specifications?.totalFloorCount ?? "", propertyFloor: p.specifications?.propertyFloor ?? "", towerBlock: p.specifications?.towerBlock || "", unitNo: p.specifications?.unitNo || "", keepUnitNoPrivate: Boolean(p.specifications?.keepUnitNoPrivate),
           amenities: p.amenities || [], highlights: p.propertyHighlights || [], oneLineDescription: p.oneLineDescription || "", description: p.description || "", aiGeneratedDescriptions: p.aiGeneratedDescriptions || [], videoLink: p.media?.videos?.[0]?.url || "",
         });
         setExistingImages(p.media?.images || []);
@@ -2054,6 +2055,13 @@ export default function CommercialRentalPropertyForm({ onBack, onChangeListingTy
   const showFinalPreview = () => setPreviewOpen(true);
 
   const submitProperty = async (status = "Submitted") => {
+    const roadError = roadUnitError(form);
+    if (roadError) {
+      setPreviewOpen(false);
+      await Swal.fire({ icon: "warning", title: "Check connecting road width", text: roadError });
+      return false;
+    }
+
     // Submitted requires the current/final validation.
     // Drafts are validated by next() for the current step, so they can
     // safely persist partial progress without sending invalid placeholder
@@ -2142,10 +2150,7 @@ export default function CommercialRentalPropertyForm({ onBack, onChangeListingTy
           facing: form.facing || null,
           view: form.view || null,
           flooring: form.flooring || null,
-          connectingRoadWidth: {
-            value: form.roadWidth === "" ? null : Number(form.roadWidth),
-            unit: form.roadUnit,
-          },
+          connectingRoadWidth: buildConnectingRoadWidth(form),
           totalFloorCount: form.totalFloors === "" ? null : Number(form.totalFloors),
           propertyFloor: form.propertyFloor === "" ? null : Number(form.propertyFloor),
           towerBlock: form.towerBlock,
@@ -2331,6 +2336,23 @@ export default function CommercialRentalPropertyForm({ onBack, onChangeListingTy
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-7 sm:px-8 lg:grid-cols-[260px_1fr]">
       <aside className="h-fit rounded-[24px] bg-white p-5 shadow-sm lg:sticky lg:top-5"><p className="mb-6 text-[10px] font-black uppercase tracking-[.2em] text-[#16876B]">List your property</p>{steps.map(([name, hint, Icon], i) => <div key={name} className="relative flex gap-3 pb-8 last:pb-0"><span className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${i <= step ? "bg-[#1F4256] text-white" : "bg-slate-100 text-slate-400"}`}>{i < step ? <FiCheck /> : <Icon />}</span>{i < 3 && <span className={`absolute left-5 top-10 h-8 w-px ${i < step ? "bg-[#3ED6AE]" : "bg-slate-200"}`} />}<span><b className={`block text-xs ${i === step ? "text-[#1F4256]" : "text-slate-400"}`}>{name}</b><small className="text-[10px] text-slate-400">{hint}</small></span></div>)}</aside>
       <main className="space-y-5">
+          {step !== 1 && roadUnitError(form) && (
+            <Card title="Correct connecting road width">
+              <p className="mb-3 text-xs font-semibold text-rose-500">{roadUnitError(form)}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Connecting road width">
+                  <input className={input} type="number" min="0" step="any" value={form.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} />
+                </Field>
+                <Field label="Road width unit">
+                  <select className={input} value={form.roadUnit} onChange={(e) => set("roadUnit", e.target.value)}>
+                    <option value="">Select unit</option>
+                    {ROAD_WIDTH_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
+                  </select>
+                </Field>
+              </div>
+            </Card>
+          )}
+
         {step === 0 && <>
           <Card title="Property Snapshot" note="Commercial rental identity and property category." icon={<MdBusinessCenter size={20} />}>
             <div className="space-y-5"><Field label="Property Title" required error={errors.title}><input className={input} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Premium furnished office in Mahalaxmi Nagar" /></Field>
@@ -2350,7 +2372,7 @@ export default function CommercialRentalPropertyForm({ onBack, onChangeListingTy
           <Card title="Area Details" note="Add the area and measurement used for this commercial listing." icon={<FiMaximize size={20} />}><div className="grid gap-4 sm:grid-cols-3"><Field label="Length"><input type="number" min="0" step="any" className={input} value={form.propertyLength} onChange={e=>set("propertyLength",e.target.value)}/></Field><Field label="Width"><input type="number" min="0" step="any" className={input} value={form.propertyWidth} onChange={e=>set("propertyWidth",e.target.value)}/></Field><Field label="Dimension unit"><select className={input} value={form.dimensionUnit} onChange={e=>set("dimensionUnit",e.target.value)}><option>Feet</option><option>Meter</option></select></Field><button type="button" className="rounded border p-2" disabled={form.areaValue!==""||!(Number(form.propertyLength)>0&&Number(form.propertyWidth)>0)} onClick={()=>setForm(p=>({...p,areaValue:String(Number(p.propertyLength)*Number(p.propertyWidth)),areaUnit:p.dimensionUnit==="Meter"?"Sq. Meter":"Sq. Ft."}))}>Calculate area</button><Field label="Area" required error={errors.areaValue}><input type="number" className={input} value={form.areaValue} onChange={(e) => set("areaValue", e.target.value)} placeholder="2000" /></Field><Field label="Area Type"><ThemeSelect value={form.areaType} onChange={(v) => set("areaType", v)} options={AREA_TYPES} /></Field><Field label="Unit"><ThemeSelect value={form.areaUnit} onChange={(v) => set("areaUnit", v)} options={UNITS} /></Field></div></Card>
           <Card title="Workspace Facilities" note="Facilities shown in your commercial listing." icon={<MdOutlineBusiness size={20} />}><div className="space-y-6"><Field label="Office Space Type"><div className="grid gap-3 sm:grid-cols-3">{OFFICE_TYPES.map((x) => <button key={x} type="button" onClick={() => toggle("officeSpaceType", x)} className={`rounded-xl border px-4 py-3 text-xs font-bold ${form.officeSpaceType.includes(x) ? "border-[#1F4256] bg-[#1F4256] text-white" : "border-[#DCE7EA] text-[#526E7C]"}`}>{form.officeSpaceType.includes(x) && "✓ "}{x}</button>)}</div></Field><Field label="Pantry"><div className="flex flex-wrap gap-2">{PANTRY.map((x) => <button key={x} type="button" onClick={() => set("pantry", x)} className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${form.pantry === x ? "border-[#1F4256] bg-[#1F4256] text-white" : "border-[#DCE7EA] text-[#526E7C]"}`}>{x}</button>)}</div></Field><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Field label="Personal Washroom"><button type="button" onClick={() => set("personalWashroom", !form.personalWashroom)} className={`h-11 w-full rounded-xl border text-xs font-black ${form.personalWashroom ? "border-[#3ED6AE] bg-[#EAF8F4] text-[#16876B]" : "border-[#DCE7EA] text-[#526E7C]"}`}>{form.personalWashroom ? "✓ Yes" : "No"}</button></Field><Field label="Covered Parking"><input type="number" min="0" className={input} value={form.coveredParking} onChange={(e) => set("coveredParking", e.target.value)} /></Field><Field label="Open Parking"><input type="number" min="0" className={input} value={form.openParking} onChange={(e) => set("openParking", e.target.value)} /></Field><Field label="Bathrooms"><input type="number" min="0" className={input} value={form.bathrooms} onChange={(e) => set("bathrooms", e.target.value)} /></Field><Field label="Power Backup"><button type="button" onClick={() => set("powerBackup", !form.powerBackup)} className={`h-11 w-full rounded-xl border text-xs font-black ${form.powerBackup ? "border-[#3ED6AE] bg-[#EAF8F4] text-[#16876B]" : "border-[#DCE7EA] text-[#526E7C]"}`}>{form.powerBackup ? "✓ Available" : "No Back-up"}</button></Field><Field label="Lift Availability"><button type="button" onClick={() => set("liftAvailable", !form.liftAvailable)} className={`h-11 w-full rounded-xl border text-xs font-black ${form.liftAvailable ? "border-[#3ED6AE] bg-[#EAF8F4] text-[#16876B]" : "border-[#DCE7EA] text-[#526E7C]"}`}>{form.liftAvailable ? "✓ Yes" : "No"}</button></Field></div></div></Card>
           <Card title="Furnishing Status" note="Use icon cards for a clear commercial workspace presentation." icon={<MdOutlineChair size={20} />}><div className="grid gap-3 md:grid-cols-3">{FURNISHING_STATUS.map(([label, Icon, desc]) => <ChoiceCard key={label} value={label} selected={form.furnishingStatus === label} onClick={() => set("furnishingStatus", label)} icon={Icon} description={desc} />)}</div>{errors.furnishingStatus && <p className="mt-2 text-xs font-bold text-rose-500">{errors.furnishingStatus}</p>}{form.furnishingStatus && form.furnishingStatus !== "Unfurnished" && <div className="mt-6"><p className="mb-3 text-xs font-black text-[#526E7C]">Furnishing Details</p><IconGrid items={FURNISHING_ITEMS} selected={form.furnishingItems} toggle={(x) => toggle("furnishingItems", x)} columns="sm:grid-cols-2 lg:grid-cols-4" /></div>}</Card>
-          <Card title="Commercial Specifications" note="Floor, road, facing and unit information." icon={<FiGrid size={20} />}><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Field label="Facing"><ThemeSelect value={form.facing} onChange={(v) => set("facing", v)} options={FACINGS} /></Field><Field label="View"><ThemeSelect value={form.view} onChange={(v) => set("view", v)} options={VIEWS} /></Field><Field label="Connecting Road Width"><div className="flex"><input type="number" className={`${input} rounded-r-none`} value={form.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} /><ThemeSelect value={form.roadUnit} onChange={(v) => set("roadUnit", v)} options={["Feet", "Meter"]} /></div></Field><Field label="Floor Number"><input type="number" className={input} value={form.propertyFloor} onChange={(e) => set("propertyFloor", e.target.value)} /></Field><Field label="Total Floors"><input type="number" className={input} value={form.totalFloors} onChange={(e) => set("totalFloors", e.target.value)} /></Field><Field label="Tower / Block"><input className={input} value={form.towerBlock} onChange={(e) => set("towerBlock", e.target.value)} /></Field><Field label="Unit No."><input className={input} value={form.unitNo} onChange={(e) => set("unitNo", e.target.value)} /></Field></div><label className="mt-5 flex items-center gap-2 text-xs font-bold text-[#526E7C]"><input type="checkbox" checked={form.keepUnitNoPrivate} onChange={(e) => set("keepUnitNoPrivate", e.target.checked)} /> Keep unit number private</label></Card>
+          <Card title="Commercial Specifications" note="Floor, road, facing and unit information." icon={<FiGrid size={20} />}><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Field label="Facing"><ThemeSelect value={form.facing} onChange={(v) => set("facing", v)} options={FACINGS} /></Field><Field label="View"><ThemeSelect value={form.view} onChange={(v) => set("view", v)} options={VIEWS} /></Field><Field label="Connecting Road Width" error={roadUnitError(form)}><div className="flex"><input type="number" className={`${input} rounded-r-none`} value={form.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} /><ThemeSelect value={form.roadUnit} onChange={(v) => set("roadUnit", v)} options={ROAD_WIDTH_UNITS} placeholder="Select unit" /></div></Field><Field label="Floor Number"><input type="number" className={input} value={form.propertyFloor} onChange={(e) => set("propertyFloor", e.target.value)} /></Field><Field label="Total Floors"><input type="number" className={input} value={form.totalFloors} onChange={(e) => set("totalFloors", e.target.value)} /></Field><Field label="Tower / Block"><input className={input} value={form.towerBlock} onChange={(e) => set("towerBlock", e.target.value)} /></Field><Field label="Unit No."><input className={input} value={form.unitNo} onChange={(e) => set("unitNo", e.target.value)} /></Field></div><label className="mt-5 flex items-center gap-2 text-xs font-bold text-[#526E7C]"><input type="checkbox" checked={form.keepUnitNoPrivate} onChange={(e) => set("keepUnitNoPrivate", e.target.checked)} /> Keep unit number private</label></Card>
         </>}
 
         {step === 2 && <>
