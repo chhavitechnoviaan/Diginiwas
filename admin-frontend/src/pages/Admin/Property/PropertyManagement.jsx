@@ -1,4 +1,4 @@
-import { hasPropertyValue, firstPropertyValue, propertyMoney, propertyAmount, propertyDate, propertyList, propertyFurnishing } from "./propertyViewValues";
+import { hasPropertyValue, hasVisiblePropertyValue, isZeroPropertyValue, firstPropertyValue, propertyMoney, propertyAmount, propertyDate, propertyList, propertyFurnishing } from "./propertyViewValues";
 
 import { AddToProject } from "./ProjectManagement";
 import PropertyReviewsPanel from "./PropertyReviewsPanel";
@@ -3694,6 +3694,7 @@ export function PropertyPreview({ open, property, onClose }) {
   ========================================================= */
 
   const hasValue = hasPropertyValue;
+  const hasVisibleValue = hasVisiblePropertyValue;
   const toArray = propertyList;
   const money = propertyMoney;
 
@@ -3800,7 +3801,7 @@ export function PropertyPreview({ open, property, onClose }) {
   const hasMap = hasValue(latitude) && hasValue(longitude) &&
     Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) &&
     Math.abs(Number(latitude)) <= 90 && Math.abs(Number(longitude)) <= 180;
-  const locationText = [locality, city, state].filter(hasValue).join(", ");
+  const locationText = [locality, city, state].filter(hasVisibleValue).join(", ");
 
   const rentAmount = firstPropertyValue(propertyAmount(rent), propertyAmount(property.price));
   const rentFrequency = firstPropertyValue(rent.frequency, property.frequency);
@@ -3810,10 +3811,10 @@ export function PropertyPreview({ open, property, onClose }) {
     ? "Included in rent"
     : money(maintenanceAmount);
   const securityDepositAmount = propertyAmount(property.securityDeposit);
-  const securityDepositText = [money(securityDepositAmount), securityDeposit.type].filter(hasValue).join(" · ");
+  const securityDepositText = isZeroPropertyValue(securityDepositAmount) ? "" : [money(securityDepositAmount), securityDeposit.type].filter(hasVisibleValue).join(" · ");
   const bhk = firstPropertyValue(property.bhk, property.bedrooms);
   const areaDetails = Array.isArray(property.areaDetails)
-    ? property.areaDetails.filter((area) => hasValue(area?.value))
+    ? property.areaDetails.filter((area) => hasVisibleValue(area?.value))
     : [];
 
   const additionalSpaces = toArray(property.additionalSpaces);
@@ -4047,7 +4048,7 @@ export function PropertyPreview({ open, property, onClose }) {
   const rawPricePerSqft = firstPropertyValue(property.pricePerSqft, property.price?.pricePerSqFt, property.pricePerSqFt);
   const isPlot = /plot/i.test(property.propertyType || "");
   const pricePerArea = hasValue(rawPricePerSqft) && Number(rawPricePerSqft) > 0 ? money(Number(rawPricePerSqft) * (isPlot ? 9 : 1)) : "";
-  const areaText = (value, unit) => hasValue(value) ? [value, unit].filter(hasValue).join(" ") : "";
+  const areaText = (value, unit) => hasVisibleValue(value) ? [value, unit].filter(hasVisibleValue).join(" ") : "";
   const furnishing = propertyFurnishing(property.furnishing);
   const basicFields = [
     ["Title", property.title], ["Transaction Type", property.transactionType],
@@ -4092,16 +4093,16 @@ export function PropertyPreview({ open, property, onClose }) {
   const creatorName = firstPropertyValue(property.addedBy?.name, property.createdBy?.name, String(creatorRole).toLowerCase() === "admin" ? "Admin" : "");
   const creatorId = firstPropertyValue(property.addedBy?.publicId, property.addedBy?.sellerId, property.addedBy?.partnerId, property.addedBy?.userId, property.addedBy?.id, property.createdBy?.id);
   const specificationFields = [["Bedrooms", displayBedrooms], ...keySpecifications, ["Furnishing", furnishing]];
-  const hasFields = (fields) => fields.some(([, value]) => hasValue(value));
+  const hasFields = (fields) => fields.some(([, value]) => hasVisibleValue(value));
   const DetailGrid = ({ fields, className = "grid gap-3 sm:grid-cols-2 lg:grid-cols-4" }) => {
-    const visible = fields.filter(([, value]) => hasValue(value));
+    const visible = fields.filter(([, value]) => hasVisibleValue(value));
     if (!visible.length) return null;
     return <div className={className}>{visible.map(([label, value, icon, spanClass], index) => (
       <DetailCard key={`${label}-${index}`} label={label} value={value} icon={icon} className={spanClass} />
     ))}</div>;
   };
 
-  const DetailCard = ({ label, value, icon, highlight = false, className = "" }) => !hasValue(value) ? null : (
+  const DetailCard = ({ label, value, icon, highlight = false, className = "" }) => !hasVisibleValue(value) ? null : (
     <div
       className={`rounded-2xl border p-4 ${className} ${
         highlight
@@ -4485,7 +4486,7 @@ export function PropertyPreview({ open, property, onClose }) {
                 AMENITIES & PROPERTY TAGS
             ================================================= */}
 
-            {(hasValue(furnishing) || amenities.length > 0 || propertyHighlights.length > 0 || additionalSpaces.length > 0 || hasFields(keySpecifications) || tags.length > 0) && (
+            {(hasVisibleValue(furnishing) || amenities.length > 0 || propertyHighlights.length > 0 || additionalSpaces.length > 0 || hasFields(keySpecifications) || tags.length > 0) && (
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
                 icon={<FiCheckCircle size={20} />}
@@ -4494,7 +4495,7 @@ export function PropertyPreview({ open, property, onClose }) {
               />
 
               {/* FURNISHING */}
-              {hasValue(furnishing) && (
+              {hasVisibleValue(furnishing) && (
                 <div className="mb-6">
                   <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                     Furnishing
@@ -4596,7 +4597,7 @@ export function PropertyPreview({ open, property, onClose }) {
                 SHOW ONLY WHEN VALUES EXIST
             ================================================= */}
 
-            {(hasValue(projectName) || hasValue(developerName)) && (
+            {(hasVisibleValue(projectName) || hasVisibleValue(developerName)) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiGrid size={20} />}
@@ -4620,7 +4621,7 @@ export function PropertyPreview({ open, property, onClose }) {
                 DESCRIPTION
             ================================================= */}
 
-            {(hasValue(property.oneLineDescription) || hasValue(property.description)) && (
+            {(hasVisibleValue(property.oneLineDescription) || hasVisibleValue(property.description)) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiFileText size={20} />}
@@ -4628,7 +4629,7 @@ export function PropertyPreview({ open, property, onClose }) {
                   subtitle="Property description and overview."
                 />
 
-                {hasValue(property.oneLineDescription) && (
+                {hasVisibleValue(property.oneLineDescription) && (
                   <div className="mb-4 rounded-2xl border border-[#E3EBEE] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                       One Line Description
@@ -4640,7 +4641,7 @@ export function PropertyPreview({ open, property, onClose }) {
                   </div>
                 )}
 
-                {hasValue(property.description) && (
+                {hasVisibleValue(property.description) && (
                   <div className="rounded-2xl border border-[#E3EBEE] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                       Description
@@ -4935,7 +4936,7 @@ export function PropertyPreview({ open, property, onClose }) {
                 CREATOR
             ================================================= */}
 
-            {[creatorName, creatorRole, creatorId].some(hasValue) && (
+            {[creatorName, creatorRole, creatorId].some(hasVisibleValue) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiUser size={20} />}
@@ -4944,7 +4945,7 @@ export function PropertyPreview({ open, property, onClose }) {
                 />
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {hasValue(creatorName) && <div className="rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-4">
+                  {hasVisibleValue(creatorName) && <div className="rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">
                       Created By
                     </p>
