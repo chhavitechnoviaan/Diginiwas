@@ -1,3 +1,4 @@
+import { hasPropertyValue, firstPropertyValue, propertyMoney, propertyAmount, propertyDate, propertyList, propertyFurnishing } from "./propertyViewValues";
 
 import { AddToProject } from "./ProjectManagement";
 import PropertyReviewsPanel from "./PropertyReviewsPanel";
@@ -3675,7 +3676,7 @@ function UploadCard({ icon, label, text, children }) {
    PROPERTY PREVIEW
 ========================================================= */
 
-function PropertyPreview({ open, property, onClose }) {
+export function PropertyPreview({ open, property, onClose }) {
   const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(0);
   const [downloadingDoc, setDownloadingDoc] = useState("");
@@ -3692,48 +3693,15 @@ function PropertyPreview({ open, property, onClose }) {
      HELPERS
   ========================================================= */
 
-  const hasValue = (value) => {
-    return (
-      value !== undefined &&
-      value !== null &&
-      value !== "" &&
-      !(Array.isArray(value) && value.length === 0)
-    );
-  };
-
-  const toArray = (value) => {
-    if (Array.isArray(value)) {
-      return value.filter(
-        (item) =>
-          item !== undefined && item !== null && String(item).trim() !== "",
-      );
-    }
-
-    if (typeof value === "string" && value.trim()) {
-      return value
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-    }
-
-    return [];
-  };
-
-  const money = (value) => {
-    const amount = Number(value);
-
-    if (!amount || Number.isNaN(amount)) {
-      return "—";
-    }
-
-    return `₹${amount.toLocaleString("en-IN")}`;
-  };
+  const hasValue = hasPropertyValue;
+  const toArray = propertyList;
+  const money = propertyMoney;
 
   const shortPrice = (value) => {
     const amount = Number(value);
 
-    if (!amount || Number.isNaN(amount)) {
-      return "Price not added";
+    if (!hasValue(value) || !Number.isFinite(amount) || amount <= 0) {
+      return "";
     }
 
     if (amount >= 10000000) {
@@ -3748,7 +3716,7 @@ function PropertyPreview({ open, property, onClose }) {
   };
 
   const formatFrequency = (value) => {
-    if (!value) return "";
+    if (!hasValue(value)) return "";
 
     const text = String(value).trim();
 
@@ -3811,56 +3779,41 @@ function PropertyPreview({ open, property, onClose }) {
 
   const availability = property.availability || {};
 
-  const images =
-    Array.isArray(property.images) && property.images.length
-      ? property.images.filter((item) => item?.url)
-      : Array.isArray(media.images) && media.images.length
-        ? media.images.filter((item) => item?.url)
-        : [
-            {
-              url: "https://via.placeholder.com/1200x700?text=Property+Image",
-            },
-          ];
+  const images = (Array.isArray(property.images) && property.images.some((item) => hasValue(typeof item === "string" ? item : item?.url))
+    ? property.images
+    : Array.isArray(media.images) ? media.images : [])
+    .map((item) => typeof item === "string" ? { url: item } : item)
+    .filter((item) => hasValue(item?.url));
 
   const videos = Array.isArray(media.videos)
     ? media.videos.filter((item) => item?.url)
     : [];
 
-  const locationText =
-    [
-      location.locality || property.locality,
-      location.city || property.city,
-      location.state || property.state,
-    ]
-      .filter(Boolean)
-      .join(", ") || "Location not available";
+  const city = firstPropertyValue(location.city, property.city);
+  const state = firstPropertyValue(location.state, property.state);
+  const country = firstPropertyValue(location.country, property.country);
+  const locality = firstPropertyValue(location.locality, property.locality);
+  const address = firstPropertyValue(location.address, property.address);
+  const pinCode = firstPropertyValue(location.pinCode, property.pinCode);
+  const latitude = firstPropertyValue(location.latitude, property.latitude);
+  const longitude = firstPropertyValue(location.longitude, property.longitude);
+  const hasMap = hasValue(latitude) && hasValue(longitude) &&
+    Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) &&
+    Math.abs(Number(latitude)) <= 90 && Math.abs(Number(longitude)) <= 180;
+  const locationText = [locality, city, state].filter(hasValue).join(", ");
 
-  const rentAmount = hasValue(rent.amount) ? rent.amount : property.price;
-
-  const rentFrequency = rent.frequency || property.frequency || "";
-
-  const rentNegotiable =
-    rent.negotiable !== undefined ? rent.negotiable : property.negotiable;
-
-  const maintenance = hasValue(property.maintenance)
-    ? property.maintenance
-    : null;
-
-  const securityDepositAmount = hasValue(securityDeposit.amount)
-    ? securityDeposit.amount
-    : null;
-
-  const securityDepositText =
-    securityDepositAmount !== null
-      ? `${money(securityDepositAmount)}${
-          securityDeposit.type ? ` (${securityDeposit.type})` : ""
-        }`
-      : "—";
-
-  const bhk = property.bhk || property.bedrooms || "—";
-
+  const rentAmount = firstPropertyValue(propertyAmount(rent), propertyAmount(property.price));
+  const rentFrequency = firstPropertyValue(rent.frequency, property.frequency);
+  const rentNegotiable = firstPropertyValue(rent.negotiable, property.negotiable);
+  const maintenanceAmount = propertyAmount(property.maintenance);
+  const maintenanceText = property.maintenance?.includedInRent === true
+    ? "Included in rent"
+    : money(maintenanceAmount);
+  const securityDepositAmount = propertyAmount(property.securityDeposit);
+  const securityDepositText = [money(securityDepositAmount), securityDeposit.type].filter(hasValue).join(" · ");
+  const bhk = firstPropertyValue(property.bhk, property.bedrooms);
   const areaDetails = Array.isArray(property.areaDetails)
-    ? property.areaDetails.filter(Boolean)
+    ? property.areaDetails.filter((area) => hasValue(area?.value))
     : [];
 
   const additionalSpaces = toArray(property.additionalSpaces);
@@ -3877,20 +3830,9 @@ function PropertyPreview({ open, property, onClose }) {
 
   const locationAdvantages = toArray(specifications.locationAdvantages);
 
-  const isRentProperty =
-    /rent|lease/i.test(
-      String(
-        property.transactionType ||
-          property.category ||
-          property.listingType ||
-          property.purpose ||
-          property.propertyFor ||
-          property.propertyType ||
-          "",
-      ),
-    ) ||
-    hasValue(property.rent) ||
-    hasValue(property.securityDeposit);
+  const listingType = firstPropertyValue(property.transactionType, property.listingType, property.category, property.purpose, property.propertyFor);
+  const isRentProperty = /rent|lease/i.test(String(listingType)) ||
+    (!/sale|sell|resale|booking/i.test(String(listingType)) && Number(propertyAmount(rent)) > 0);
 
   const displayBedrooms = hasValue(property.bedrooms) ? property.bedrooms : bhk;
 
@@ -3918,7 +3860,7 @@ function PropertyPreview({ open, property, onClose }) {
     ? specifications.totalFloorCount
     : property.totalFloors;
 
-  const displayFacing = specifications.facing || property.facing || "";
+  const displayFacing = firstPropertyValue(specifications.facing, property.facing);
 
   const projectName = property.projectName || property.project?.name || "";
 
@@ -4101,9 +4043,67 @@ function PropertyPreview({ open, property, onClose }) {
      REUSABLE CARD
   ========================================================= */
 
-  const DetailCard = ({ label, value, icon, highlight = false }) => (
+  const price = propertyAmount(property.price);
+  const rawPricePerSqft = firstPropertyValue(property.pricePerSqft, property.price?.pricePerSqFt, property.pricePerSqFt);
+  const isPlot = /plot/i.test(property.propertyType || "");
+  const pricePerArea = hasValue(rawPricePerSqft) && Number(rawPricePerSqft) > 0 ? money(Number(rawPricePerSqft) * (isPlot ? 9 : 1)) : "";
+  const areaText = (value, unit) => hasValue(value) ? [value, unit].filter(hasValue).join(" ") : "";
+  const furnishing = propertyFurnishing(property.furnishing);
+  const basicFields = [
+    ["Title", property.title], ["Transaction Type", property.transactionType],
+    ["Building Type", property.buildingType], ["Property Type", property.propertyType],
+    ["City", city, <FiMapPin />], ["State", state], ["Country", country], ["Locality", locality],
+    ["Address", address, null, "sm:col-span-2 lg:col-span-4"],
+  ];
+  const pricingFields = isRentProperty ? [
+    ["Rent Amount", Number(rentAmount) > 0 ? money(rentAmount) : "", <FiDollarSign />],
+    ["Frequency", formatFrequency(rentFrequency)], ["Maintenance", maintenanceText],
+    ["Security Deposit", securityDepositText], ["Negotiable", normalizeBoolean(rentNegotiable)],
+    ["Category", property.category], ["Listing Type", property.listingType], ["Property ID", property.propertyId],
+  ] : [
+    ["Total Price", Number(price) > 0 ? money(price) : "", <FiDollarSign />],
+    [isPlot ? "Price Per Gaj (Gaj)" : "Price / Sq.Ft", pricePerArea],
+    ["Booking Amount", money(propertyAmount(property.bookingAmount))], ["Maintenance", maintenanceText],
+    ["Negotiable", normalizeBoolean(firstPropertyValue(property.negotiable, property.price?.negotiable))],
+    ["Transaction Type", property.transactionType], ["Category", property.category], ["Property ID", property.propertyId],
+  ];
+  const areaFields = [
+    ["BHK", bhk], ["Bedrooms", displayBedrooms], ["Availability", availability.availableFrom],
+    ["Available Date", propertyDate(availability.availableDate)],
+    ...areaDetails.map((area) => [firstPropertyValue(area.type, "Area"), areaText(area.value, area.unit)]),
+    ["Property Size", areaDetails.length === 0 ? areaText(property.propertySize, property.sizeUnit) : ""],
+    ["Super Built-up Area", areaText(property.superBuiltupArea, property.sizeUnit)],
+    ["Carpet Area", areaText(property.carpetArea, property.sizeUnit)],
+  ];
+  const locationFields = [
+    ["City", city, <FiMapPin />], ["State", state], ["Country", country], ["Locality", locality],
+    ["Society", location.society], ["PIN Code", pinCode],
+    ["Full Address", address, null, "sm:col-span-2"], ["Latitude", latitude], ["Longitude", longitude],
+  ];
+  const keySpecifications = [
+    ["Bathrooms", displayBathrooms], ["Balconies", displayBalconies], ["Parking", displayParking],
+    ["Floor No.", displayFloorNo], ["Total Floors", displayTotalFloors], ["Facing", displayFacing],
+    ["Covered Parking", specifications.coveredParking], ["Open Parking", specifications.openParking],
+    ["Power Backup", normalizeBoolean(specifications.powerBackup)], ["Lift Available", normalizeBoolean(specifications.liftAvailable)],
+    ["View", specifications.view], ["Water Sources", waterSources.join(", ")],
+    ["Connecting Road Width", !keepUnitNoPrivate && hasConnectingRoadWidth ? areaText(connectingRoadWidth.value, connectingRoadWidth.unit) : ""],
+  ];
+  const creatorRole = firstPropertyValue(property.addedBy?.role, property.createdBy?.role);
+  const creatorName = firstPropertyValue(property.addedBy?.name, property.createdBy?.name, String(creatorRole).toLowerCase() === "admin" ? "Admin" : "");
+  const creatorId = firstPropertyValue(property.addedBy?.publicId, property.addedBy?.sellerId, property.addedBy?.partnerId, property.addedBy?.userId, property.addedBy?.id, property.createdBy?.id);
+  const specificationFields = [["Bedrooms", displayBedrooms], ...keySpecifications, ["Furnishing", furnishing]];
+  const hasFields = (fields) => fields.some(([, value]) => hasValue(value));
+  const DetailGrid = ({ fields, className = "grid gap-3 sm:grid-cols-2 lg:grid-cols-4" }) => {
+    const visible = fields.filter(([, value]) => hasValue(value));
+    if (!visible.length) return null;
+    return <div className={className}>{visible.map(([label, value, icon, spanClass], index) => (
+      <DetailCard key={`${label}-${index}`} label={label} value={value} icon={icon} className={spanClass} />
+    ))}</div>;
+  };
+
+  const DetailCard = ({ label, value, icon, highlight = false, className = "" }) => !hasValue(value) ? null : (
     <div
-      className={`rounded-2xl border p-4 ${
+      className={`rounded-2xl border p-4 ${className} ${
         highlight
           ? "border-[#3ED6AE]/40 bg-[#E9FBF6]"
           : "border-[#E3EBEE] bg-[#F8FBFC]"
@@ -4134,9 +4134,7 @@ function PropertyPreview({ open, property, onClose }) {
                 : "font-bold text-[#1F4256]"
             }`}
           >
-            {value === "" || value === null || value === undefined
-              ? "—"
-              : value}
+            {typeof value === "boolean" ? normalizeBoolean(value) : value}
           </p>
         </div>
       </div>
@@ -4221,10 +4219,10 @@ function PropertyPreview({ open, property, onClose }) {
                 )}
               </div>
 
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-white/70">
+              {locationText && <p className="mt-2 flex items-center gap-1.5 text-xs text-white/70">
                 <FiMapPin size={14} />
                 {locationText}
-              </p>
+              </p>}
             </div>
 
             <button
@@ -4249,10 +4247,10 @@ function PropertyPreview({ open, property, onClose }) {
                 IMAGE GALLERY
             ================================================= */}
 
-            <section className="overflow-hidden rounded-3xl border border-[#DDE7EA] bg-white shadow-sm">
+            {images.length > 0 && <section className="overflow-hidden rounded-3xl border border-[#DDE7EA] bg-white shadow-sm">
               <div className="relative h-[280px] bg-slate-100 sm:h-[460px]">
                 <img
-                  src={images[selectedImage]?.url}
+                  src={images[selectedImage]?.url || images[0]?.url}
                   alt={property.title || "Property"}
                   className="h-full w-full object-cover"
                 />
@@ -4309,19 +4307,19 @@ function PropertyPreview({ open, property, onClose }) {
                       {property.title || "Untitled Property"}
                     </h3>
 
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-white/75">
+                    {locationText && <p className="mt-1 flex items-center gap-1.5 text-sm text-white/75">
                       <FiMapPin />
                       {locationText}
-                    </p>
+                    </p>}
                   </div>
 
-                  <div className="shrink-0 rounded-2xl bg-black/35 px-4 py-3 text-right text-white backdrop-blur">
+                  {shortPrice(isRentProperty ? rentAmount : price) && <div className="shrink-0 rounded-2xl bg-black/35 px-4 py-3 text-right text-white backdrop-blur">
                     <p className="text-[9px] font-bold uppercase tracking-wide text-white/60">
                       {isRentProperty ? "Rent" : "Listing Price"}
                     </p>
 
                     <p className="mt-1 text-xl font-bold">
-                      {shortPrice(rentAmount)}
+                      {shortPrice(isRentProperty ? rentAmount : price)}
                     </p>
 
                     {isRentProperty && rentFrequency && (
@@ -4329,7 +4327,7 @@ function PropertyPreview({ open, property, onClose }) {
                         / {formatFrequency(rentFrequency)}
                       </p>
                     )}
-                  </div>
+                  </div>}
                 </div>
               </div>
 
@@ -4361,241 +4359,40 @@ function PropertyPreview({ open, property, onClose }) {
                   ))}
                 </div>
               )}
-            </section>
+            </section>}
 
             {/* =================================================
                 BASIC PROPERTY DETAILS
             ================================================= */}
 
-            <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeading
-                icon={<FiHome size={20} />}
-                title="Property Details"
-                subtitle="Basic details of this property."
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <DetailCard label="Title" value={property.title || "—"} />
-
-                <DetailCard
-                  label="Transaction Type"
-                  value={property.transactionType || "—"}
-                />
-
-                <DetailCard
-                  label="Building Type"
-                  value={property.buildingType || "—"}
-                />
-
-                <DetailCard
-                  label="Property Type"
-                  value={property.propertyType || "—"}
-                />
-
-                <DetailCard
-                  label="City"
-                  value={location.city || property.city || "—"}
-                  icon={<FiMapPin />}
-                />
-
-                <DetailCard
-                  label="State"
-                  value={location.state || property.state || "—"}
-                />
-
-                <DetailCard
-                  label="Country"
-                  value={location.country || property.country || "—"}
-                />
-
-                <DetailCard
-                  label="Locality"
-                  value={location.locality || property.locality || "—"}
-                />
-
-                <div className="sm:col-span-2 lg:col-span-4">
-                  <DetailCard
-                    label="Address"
-                    value={location.address || property.address || "—"}
-                  />
-                </div>
-              </div>
-            </section>
+            {hasFields(basicFields) && (
+              <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading icon={<FiHome size={20} />} title="Property Details" subtitle="Basic details of this property." />
+                <DetailGrid fields={basicFields} />
+              </section>
+            )}
 
             {/* =================================================
                 PRICING
             ================================================= */}
 
-            <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeading
-                icon={<FiDollarSign size={20} />}
-                title="Pricing & Commercial Details"
-                subtitle="Rent, maintenance and security deposit information."
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {isRentProperty ? (
-                  <>
-                    <DetailCard
-                      label="Rent Amount"
-                      value={money(rentAmount)}
-                      icon={<FiDollarSign />}
-                    />
-
-                    <DetailCard
-                      label="Frequency"
-                      value={formatFrequency(rentFrequency) || "—"}
-                    />
-
-                    <DetailCard
-                      label="Maintenance"
-                      value={money(maintenance)}
-                    />
-
-                    <DetailCard
-                      label="Security Deposit"
-                      value={securityDepositText}
-                    />
-
-                    <DetailCard
-                      label="Negotiable"
-                      value={normalizeBoolean(rentNegotiable)}
-                    />
-
-                    <DetailCard
-                      label="Category"
-                      value={property.category || "—"}
-                    />
-
-                    <DetailCard
-                      label="Listing Type"
-                      value={property.listingType || "—"}
-                    />
-
-                    <DetailCard
-                      label="Property ID"
-                      value={property.propertyId || "—"}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <DetailCard
-                      label="Total Price"
-                      value={money(property.price)}
-                      icon={<FiDollarSign />}
-                    />
-
-                    <DetailCard
-                      label={/plot/i.test(property.propertyType || "") ? "Price Per Gaj (Gaj)" : "Price / Sq.Ft"}
-                      value={
-                        property.pricePerSqft
-                          ? money(Number(property.pricePerSqft) * (/plot/i.test(property.propertyType || "") ? 9 : 1))
-                          : "—"
-                      }
-                    />
-
-                    <DetailCard
-                      label="Booking Amount"
-                      value={money(property.bookingAmount)}
-                    />
-
-                    <DetailCard
-                      label="Maintenance"
-                      value={money(maintenance)}
-                    />
-
-                    <DetailCard
-                      label="Negotiable"
-                      value={normalizeBoolean(property.negotiable)}
-                    />
-
-                    <DetailCard
-                      label="Transaction Type"
-                      value={property.transactionType || "—"}
-                    />
-
-                    <DetailCard
-                      label="Category"
-                      value={property.category || "—"}
-                    />
-
-                    <DetailCard
-                      label="Property ID"
-                      value={property.propertyId || "—"}
-                    />
-                  </>
-                )}
-              </div>
-            </section>
+            {hasFields(pricingFields) && (
+              <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading icon={<FiDollarSign size={20} />} title="Pricing & Commercial Details" subtitle="Pricing, maintenance and deposit information." />
+                <DetailGrid fields={pricingFields} />
+              </section>
+            )}
 
             {/* =================================================
                 BHK + AREA + AVAILABILITY
             ================================================= */}
 
-            <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeading
-                icon={<FiMaximize2 size={20} />}
-                title="Area, BHK & Availability"
-                subtitle="Property size, occupancy and availability information."
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <DetailCard label="BHK" value={bhk} />
-
-                <DetailCard label="Bedrooms" value={displayBedrooms} />
-
-                <DetailCard
-                  label="Availability"
-                  value={availability.availableFrom || "—"}
-                />
-
-                {availability.availableDate && (
-                  <DetailCard
-                    label="Available Date"
-                    value={new Date(
-                      availability.availableDate,
-                    ).toLocaleDateString("en-IN")}
-                  />
-                )}
-
-                {areaDetails.map((area, index) => (
-                  <DetailCard
-                    key={`area-${index}`}
-                    label={area.type || "Area"}
-                    value={
-                      hasValue(area.value)
-                        ? `${area.value} ${area.unit || ""}`
-                        : "—"
-                    }
-                  />
-                ))}
-
-                {property.propertySize && areaDetails.length === 0 && (
-                  <DetailCard
-                    label="Property Size"
-                    value={`${property.propertySize} ${
-                      property.sizeUnit || ""
-                    }`}
-                  />
-                )}
-
-                {property.superBuiltupArea && (
-                  <DetailCard
-                    label="Super Built-up Area"
-                    value={`${property.superBuiltupArea} ${
-                      property.sizeUnit || ""
-                    }`}
-                  />
-                )}
-
-                {property.carpetArea && (
-                  <DetailCard
-                    label="Carpet Area"
-                    value={`${property.carpetArea} ${property.sizeUnit || ""}`}
-                  />
-                )}
-              </div>
-            </section>
+            {hasFields(areaFields) && (
+              <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading icon={<FiMaximize2 size={20} />} title="Area, BHK & Availability" subtitle="Property size, occupancy and availability information." />
+                <DetailGrid fields={areaFields} />
+              </section>
+            )}
 
             {/* =================================================
                 SUITED FOR
@@ -4621,213 +4418,28 @@ function PropertyPreview({ open, property, onClose }) {
                 LOCATION
             ================================================= */}
 
-            <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeading
-                icon={<FiNavigation size={20} />}
-                title="Location Details"
-                subtitle="Property location and address information."
-              />
-
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <DetailCard
-                    label="City"
-                    value={location.city || property.city || "—"}
-                    icon={<FiMapPin />}
-                  />
-
-                  <DetailCard
-                    label="State"
-                    value={location.state || property.state || "—"}
-                  />
-
-                  <DetailCard
-                    label="Country"
-                    value={location.country || property.country || "—"}
-                  />
-
-                  <DetailCard
-                    label="Locality"
-                    value={location.locality || property.locality || "—"}
-                  />
-
-                  <DetailCard label="Society" value={location.society || "—"} />
-
-                  <DetailCard
-                    label="PIN Code"
-                    value={location.pinCode || property.pinCode || "—"}
-                  />
-
-                  <div className="sm:col-span-2">
-                    <DetailCard
-                      label="Full Address"
-                      value={location.address || property.address || "—"}
-                    />
-                  </div>
-
-                  {hasValue(location.latitude ?? property.latitude) && (
-                    <DetailCard
-                      label="Latitude"
-                      value={location.latitude ?? property.latitude}
-                    />
-                  )}
-
-                  {hasValue(location.longitude ?? property.longitude) && (
-                    <DetailCard
-                      label="Longitude"
-                      value={location.longitude ?? property.longitude}
-                    />
-                  )}
+            {(hasFields(locationFields) || hasMap) && (
+              <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading icon={<FiNavigation size={20} />} title="Location Details" subtitle="Property location and address information." />
+                <div className={hasMap ? "grid gap-4 lg:grid-cols-2" : ""}>
+                  <DetailGrid fields={locationFields} className={hasMap ? "grid gap-3 sm:grid-cols-2" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"} />
+                  {hasMap && <div className="overflow-hidden rounded-2xl border border-[#DDE7EA] bg-[#EEF3F5]">
+                    <iframe title="Property location" width="100%" height="100%" className="min-h-[300px] w-full border-0" loading="lazy" src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`} />
+                  </div>}
                 </div>
-
-                {/* <div className="overflow-hidden rounded-2xl border border-[#DDE7EA] bg-[#EEF3F5]">
-                  {hasValue(
-                    location.latitude ??
-                      property.latitude
-                  ) &&
-                  hasValue(
-                    location.longitude ??
-                      property.longitude
-                  ) ? (
-                    <iframe
-                      title="Property location"
-                      width="100%"
-                      height="100%"
-                      className="min-h-[300px]"
-                      loading="lazy"
-                      src={`https://maps.google.com/maps?q=${
-                        location.latitude ??
-                        property.latitude
-                      },${
-                        location.longitude ??
-                        property.longitude
-                      }&z=15&output=embed`}
-                    />
-                  ) : (
-                    <div className="flex min-h-[300px] items-center justify-center text-sm text-[#8197A2]">
-                      Location map not
-                      available
-                    </div>
-                  )}
-                </div> */}
-                <div className="overflow-hidden rounded-2xl border border-[#DDE7EA] bg-[#EEF3F5]">
-                  {property.latitude && property.longitude ? (
-                    <iframe
-                      title="Property location"
-                      width="100%"
-                      height="100%"
-                      className="min-h-[300px] w-full border-0"
-                      loading="lazy"
-                      src={`https://maps.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
-                    />
-                  ) : (
-                    <div className="flex min-h-[300px] items-center justify-center text-sm text-[#8197A2]">
-                      Location map not available
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
+              </section>
+            )}
 
             {/* =================================================
                 PROPERTY SPECIFICATIONS
             ================================================= */}
 
-            <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeading
-                icon={<FiHome size={20} />}
-                title="Property Specifications"
-                subtitle="Room, floor, parking and property specification details."
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <DetailCard label="Bedrooms" value={displayBedrooms} />
-
-                <DetailCard
-                  label="Bathrooms"
-                  value={hasValue(displayBathrooms) ? displayBathrooms : "—"}
-                />
-
-                <DetailCard
-                  label="Balconies"
-                  value={hasValue(displayBalconies) ? displayBalconies : "—"}
-                />
-
-                <DetailCard
-                  label="Parking"
-                  value={hasValue(displayParking) ? displayParking : "—"}
-                />
-
-                <DetailCard
-                  label="Floor No."
-                  value={hasValue(displayFloorNo) ? displayFloorNo : "—"}
-                />
-
-                <DetailCard
-                  label="Total Floors"
-                  value={
-                    hasValue(displayTotalFloors) ? displayTotalFloors : "—"
-                  }
-                />
-
-                <DetailCard label="Facing" value={displayFacing || "—"} />
-
-                <DetailCard
-                  label="Furnishing"
-                  value={property.furnishing || "—"}
-                />
-
-                {hasValue(specifications.coveredParking) && (
-                  <DetailCard
-                    label="Covered Parking"
-                    value={specifications.coveredParking}
-                  />
-                )}
-
-                {hasValue(specifications.openParking) && (
-                  <DetailCard
-                    label="Open Parking"
-                    value={specifications.openParking}
-                  />
-                )}
-
-                {hasValue(specifications.powerBackup) && (
-                  <DetailCard
-                    label="Power Backup"
-                    value={normalizeBoolean(specifications.powerBackup)}
-                  />
-                )}
-
-                {hasValue(specifications.liftAvailable) && (
-                  <DetailCard
-                    label="Lift Available"
-                    value={normalizeBoolean(specifications.liftAvailable)}
-                  />
-                )}
-
-                {specifications.view && (
-                  <DetailCard label="View" value={specifications.view} />
-                )}
-
-                {waterSources.length > 0 && (
-                  <DetailCard
-                    label="Water Sources"
-                    value={waterSources.join(", ")}
-                  />
-                )}
-
-                {!keepUnitNoPrivate && hasConnectingRoadWidth && (
-                  <DetailCard
-                    label="Connecting Road Width"
-                    value={`${connectingRoadWidth.value}${
-                      connectingRoadWidth.unit
-                        ? ` ${connectingRoadWidth.unit}`
-                        : ""
-                    }`}
-                  />
-                )}
-              </div>
-            </section>
+            {hasFields(specificationFields) && (
+              <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
+                <SectionHeading icon={<FiHome size={20} />} title="Property Specifications" subtitle="Room, floor, parking and property specification details." />
+                <DetailGrid fields={specificationFields} />
+              </section>
+            )}
 
             {/* =================================================
                 LOCATION ADVANTAGES
@@ -4873,6 +4485,7 @@ function PropertyPreview({ open, property, onClose }) {
                 AMENITIES & PROPERTY TAGS
             ================================================= */}
 
+            {(hasValue(furnishing) || amenities.length > 0 || propertyHighlights.length > 0 || additionalSpaces.length > 0 || hasFields(keySpecifications) || tags.length > 0) && (
             <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeading
                 icon={<FiCheckCircle size={20} />}
@@ -4881,7 +4494,7 @@ function PropertyPreview({ open, property, onClose }) {
               />
 
               {/* FURNISHING */}
-              {property.furnishing && (
+              {hasValue(furnishing) && (
                 <div className="mb-6">
                   <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                     Furnishing
@@ -4889,35 +4502,33 @@ function PropertyPreview({ open, property, onClose }) {
 
                   <DetailCard
                     label="Furnishing Type"
-                    value={property.furnishing}
+                    value={furnishing}
                   />
                 </div>
               )}
 
               {/* AMENITIES */}
-              <div className="mb-6">
+              {amenities.length > 0 && <div className="mb-6">
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                   Amenities
                 </p>
 
-                {amenities.length > 0 ? (
+                {(
                   <div className="flex flex-wrap gap-2">
                     {amenities.map((amenity, index) => (
                       <Pill key={index}>{amenity}</Pill>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-[#8197A2]">No amenities added.</p>
                 )}
-              </div>
+              </div>}
 
               {/* PROPERTY HIGHLIGHTS */}
-              <div className="mb-6">
+              {propertyHighlights.length > 0 && <div className="mb-6">
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                   Property Highlights
                 </p>
 
-                {propertyHighlights.length > 0 ? (
+                {(
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {propertyHighlights.map((highlight, index) => (
                       <div
@@ -4938,12 +4549,8 @@ function PropertyPreview({ open, property, onClose }) {
                       </div>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-[#8197A2]">
-                    No property highlights added.
-                  </p>
                 )}
-              </div>
+              </div>}
 
               {/* ADDITIONAL SPACES */}
               {additionalSpaces.length > 0 && (
@@ -4960,101 +4567,18 @@ function PropertyPreview({ open, property, onClose }) {
                 </div>
               )}
 
-              {/* SPECIFICATION FEATURES */}
-              <div className="mb-6">
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
-                  Key Specifications
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <DetailCard
-                    label="Bathrooms"
-                    value={hasValue(displayBathrooms) ? displayBathrooms : "—"}
-                  />
-
-                  <DetailCard
-                    label="Balconies"
-                    value={hasValue(displayBalconies) ? displayBalconies : "—"}
-                  />
-
-                  <DetailCard
-                    label="Parking"
-                    value={hasValue(displayParking) ? displayParking : "—"}
-                  />
-
-                  <DetailCard
-                    label="Floor No."
-                    value={hasValue(displayFloorNo) ? displayFloorNo : "—"}
-                  />
-
-                  <DetailCard
-                    label="Total Floors"
-                    value={
-                      hasValue(displayTotalFloors) ? displayTotalFloors : "—"
-                    }
-                  />
-
-                  <DetailCard label="Facing" value={displayFacing || "—"} />
-
-                  {hasValue(specifications.coveredParking) && (
-                    <DetailCard
-                      label="Covered Parking"
-                      value={specifications.coveredParking}
-                    />
-                  )}
-
-                  {hasValue(specifications.openParking) && (
-                    <DetailCard
-                      label="Open Parking"
-                      value={specifications.openParking}
-                    />
-                  )}
-
-                  {hasValue(specifications.powerBackup) && (
-                    <DetailCard
-                      label="Power Backup"
-                      value={normalizeBoolean(specifications.powerBackup)}
-                    />
-                  )}
-
-                  {hasValue(specifications.liftAvailable) && (
-                    <DetailCard
-                      label="Lift Available"
-                      value={normalizeBoolean(specifications.liftAvailable)}
-                    />
-                  )}
-
-                  {specifications.view && (
-                    <DetailCard label="View" value={specifications.view} />
-                  )}
-
-                  {waterSources.length > 0 && (
-                    <DetailCard
-                      label="Water Sources"
-                      value={waterSources.join(", ")}
-                    />
-                  )}
-
-                  {!keepUnitNoPrivate && hasConnectingRoadWidth && (
-                    <DetailCard
-                      label="Connecting Road Width"
-                      value={`${connectingRoadWidth.value}${
-                        connectingRoadWidth.unit
-                          ? ` ${connectingRoadWidth.unit}`
-                          : ""
-                      }`}
-                    />
-                  )}
-                </div>
-              </div>
+              {hasFields(keySpecifications) && <div className="mb-6">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">Key Specifications</p>
+                <DetailGrid fields={keySpecifications} />
+              </div>}
 
               {/* TAGS */}
-              <div>
+              {tags.length > 0 && <div>
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                   Property Tags
                 </p>
 
-                {tags.length > 0 ? (
+                {(
                   <div className="flex flex-wrap gap-2">
                     {tags.map((tag, index) => (
                       <Pill key={index} type="tag">
@@ -5062,18 +4586,17 @@ function PropertyPreview({ open, property, onClose }) {
                       </Pill>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-[#8197A2]">No tags added.</p>
                 )}
-              </div>
+              </div>}
             </section>
+            )}
 
             {/* =================================================
                 PROJECT INFORMATION
                 SHOW ONLY WHEN VALUES EXIST
             ================================================= */}
 
-            {(projectName || developerName) && (
+            {(hasValue(projectName) || hasValue(developerName)) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiGrid size={20} />}
@@ -5097,7 +4620,7 @@ function PropertyPreview({ open, property, onClose }) {
                 DESCRIPTION
             ================================================= */}
 
-            {(property.oneLineDescription || property.description) && (
+            {(hasValue(property.oneLineDescription) || hasValue(property.description)) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiFileText size={20} />}
@@ -5105,7 +4628,7 @@ function PropertyPreview({ open, property, onClose }) {
                   subtitle="Property description and overview."
                 />
 
-                {property.oneLineDescription && (
+                {hasValue(property.oneLineDescription) && (
                   <div className="mb-4 rounded-2xl border border-[#E3EBEE] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                       One Line Description
@@ -5117,7 +4640,7 @@ function PropertyPreview({ open, property, onClose }) {
                   </div>
                 )}
 
-                {property.description && (
+                {hasValue(property.description) && (
                   <div className="rounded-2xl border border-[#E3EBEE] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8197A2]">
                       Description
@@ -5412,7 +4935,7 @@ function PropertyPreview({ open, property, onClose }) {
                 CREATOR
             ================================================= */}
 
-            {(property.addedBy || property.createdBy) && (
+            {[creatorName, creatorRole, creatorId].some(hasValue) && (
               <section className="rounded-3xl border border-[#DDE7EA] bg-white p-5 shadow-sm sm:p-6">
                 <SectionHeading
                   icon={<FiUser size={20} />}
@@ -5421,7 +4944,7 @@ function PropertyPreview({ open, property, onClose }) {
                 />
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-4">
+                  {hasValue(creatorName) && <div className="rounded-2xl border border-[#DDE7EA] bg-[#F8FBFC] p-4">
                     <p className="text-[10px] font-bold uppercase tracking-wide text-[#91A2AC]">
                       Created By
                     </p>
@@ -5450,37 +4973,12 @@ function PropertyPreview({ open, property, onClose }) {
                       }}
                       className="mt-2 block text-left text-sm font-extrabold text-[#167B68] hover:underline"
                     >
-                      {property.addedBy?.name ||
-                        property.createdBy?.name ||
-                        (String(
-                          property.addedBy?.role ||
-                            property.createdBy?.role ||
-                            "",
-                        ).toLowerCase() === "admin"
-                          ? "Admin"
-                          : "—")}
+                      {creatorName}
                     </button>
-                  </div>
+                  </div>}
 
-                  <DetailCard
-                    label="Creator Role"
-                    value={
-                      property.addedBy?.role || property.createdBy?.role || "—"
-                    }
-                  />
-
-                  <DetailCard
-                    label="Creator ID"
-                    value={
-                      property.addedBy?.publicId ||
-                      property.addedBy?.sellerId ||
-                      property.addedBy?.partnerId ||
-                      property.addedBy?.userId ||
-                      property.addedBy?.id ||
-                      property.createdBy?.id ||
-                      "—"
-                    }
-                  />
+                  <DetailCard label="Creator Role" value={creatorRole} />
+                  <DetailCard label="Creator ID" value={creatorId} />
 
                   <DetailCard
                     label="Status"
