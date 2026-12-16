@@ -1,3 +1,4 @@
+import { actorRole, sameId } from "../../utils/insightRules.js";
 // import mongoose from "mongoose";
 // import Visit from "../../models/Visit.js";
 // import Property from "../../models/NewProperty.js";
@@ -850,6 +851,12 @@ export const createVisitRequest = async (req, res) => {
       });
     }
 
+    const role=actorRole(req.user);
+    const isPartner=["partner","agent","agency_owner","team_manager"].includes(role);
+    if (!(role==="admin" || (role==="buyer"&&sameId(req.user.id,buyerId)) || (isPartner&&sameId(req.user.id,partnerId)))) {
+      return res.status(403).json({success:false,message:"Access denied"});
+    }
+
     const [property, partner, buyer, lead] = await Promise.all([
       Property.findById(propertyId).lean(),
       Partner.findById(partnerId).lean(),
@@ -895,6 +902,10 @@ export const createVisitRequest = async (req, res) => {
       });
     }
 
+    if (leadId && (!lead || !sameId(lead.property?.propertyMongoId, propertyId) || !sameId(lead.buyer?.buyerMongoId,buyerId))) {
+      return res.status(400).json({success:false,message:"Lead does not belong to this property and buyer"});
+    }
+
     const parsedVisitAt = new Date(requestedVisitAt);
 
     if (Number.isNaN(parsedVisitAt.getTime())) {
@@ -925,11 +936,9 @@ export const createVisitRequest = async (req, res) => {
     }
 
     const actor = {
-      userId: validObjectId(requestedBy?.userId)
-        ? requestedBy.userId
-        : partner._id,
-      name: requestedBy?.name || partner.name || "",
-      role: requestedBy?.role || "Partner",
+      userId: req.user.id,
+      name: role==="buyer" ? buyer.name || "" : isPartner ? partner.name || "" : "Admin",
+      role: role==="buyer" ? "Buyer" : isPartner ? "Partner" : "Admin",
     };
 
     const visit = await Visit.create({

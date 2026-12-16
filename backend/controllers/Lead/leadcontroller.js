@@ -1,3 +1,5 @@
+import Buyer from "../../models/Buyer.js";
+import { actorRole, sameId } from "../../utils/insightRules.js";
 // // import mongoose from "mongoose";
 
 // // import Lead, { LEAD_STATUSES } from "../../models/Lead.js";
@@ -3790,10 +3792,13 @@ export const createLeadFromProperty =
         });
       }
 
-      const buyer =
-        buildBuyerSnapshot(
-          req.body
-        );
+      let buyer = buildBuyerSnapshot(req.body);
+      if (actorRole(req.user) === "buyer") {
+        if (buyer.buyerMongoId && !sameId(buyer.buyerMongoId,req.user.id)) return res.status(403).json({success:false,message:"Access denied"});
+        const account=await Buyer.findById(req.user.id).select("_id buyerId name email phone location privacy").lean();
+        if(!account) return res.status(404).json({success:false,message:"Buyer not found"});
+        buyer=buildBuyerSnapshot({buyer:{buyerMongoId:account._id,buyerCode:account.buyerId,name:account.name,phone:account.phone,email:account.email,city:account.location?.city,consentVerified:account.privacy?.contactSharingConsent}});
+      }
 
       if (
         !buyer.name ||
@@ -3837,14 +3842,14 @@ export const createLeadFromProperty =
         });
       }
 
-      if (buyer.email) {
+      if (actorRole(req.user)!=="buyer" && buyer.email) {
         duplicateQuery.$or.push({
           "buyer.email":
             buyer.email.toLowerCase(),
         });
       }
 
-      if (buyer.phone) {
+      if (actorRole(req.user)!=="buyer" && buyer.phone) {
         duplicateQuery.$or.push({
           "buyer.phone":
             buyer.phone,
@@ -3878,8 +3883,7 @@ export const createLeadFromProperty =
 
       const actor =
         makeActor(
-          req.body
-            ?.createdBy || {
+          (actorRole(req.user)==="buyer" ? {userId:req.user.id,name:buyer.name,role:"Buyer"} : req.body?.createdBy) || {
             userId:
               buyer.buyerMongoId,
             name:
