@@ -24,9 +24,13 @@ export async function pushNotification(notification) {
     actionUrl: String(notification.actionUrl || ''), entityType: String(notification.entityType || ''),
     entityId: notification.entityId ? String(notification.entityId) : '',
   };
+  const property = notification.data?.propertyDetails;
+  // Keep FCM payload small; full gallery and details are available via authenticated API.
+  if (property?._id) data.propertyId = String(property._id);
+  const imageUrl = typeof property?.image === "string" && /^https:\/\//i.test(property.image) && property.image.length <= 1000 ? property.image : "";
   const result = await getMessaging(firebaseApp()).sendEachForMulticast({
-    tokens, notification: { title: notification.title, body: notification.message || '' }, data,
-    android: { priority: 'high' }, apns: { payload: { aps: { sound: 'default' } } }
+    tokens, notification: { title: notification.title, body: notification.message || '', ...(imageUrl ? {imageUrl} : {}) }, data,
+    android: { priority: 'high' }, apns: { payload: { aps: { sound: 'default', ...(imageUrl ? {mutableContent:true} : {}) } }, ...(imageUrl ? {fcmOptions:{imageUrl}} : {}) }
   });
   const invalid = [];
   result.responses.forEach((response, index) => {

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
+import { enrichNotification, enrichNotificationList } from "../services/notificationPropertyService.js";
 const owner = req => ({ userId: req.user.id, userRole: (["agent","team_manager","agency_owner","partner"].includes(String(req.user.role).toLowerCase()) ? "partner" : String(req.user.role || "").toLowerCase()) });
 export async function listNotifications(req, res) {
   try {
@@ -13,13 +14,13 @@ export async function listNotifications(req, res) {
       Notification.countDocuments(filter),
       Notification.countDocuments({ ...owner(req), isRead: false })
     ]);
-    res.json({ success: true, data, unreadCount, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    res.json({ success: true, data: await enrichNotificationList(data), unreadCount, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
   } catch (error) { res.status(500).json({ success: false, message: "Unable to load notifications" }); }
 }
 export async function markRead(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid ID" });
   const data = await Notification.findOneAndUpdate({ ...owner(req), _id: req.params.id }, { $set: { isRead: true, readAt: new Date() } }, { new: true });
-  return data ? res.json({ success: true, data }) : res.status(404).json({ success: false, message: "Not found" });
+  return data ? res.json({ success: true, data: await enrichNotification(data) }) : res.status(404).json({ success: false, message: "Not found" });
 }
 export async function markAllRead(req, res) {
   await Notification.updateMany({ ...owner(req), isRead: false }, { $set: { isRead: true, readAt: new Date() } });

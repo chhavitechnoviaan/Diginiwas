@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Notification from "../../models/Notification.js";
+import { enrichNotification, enrichNotificationList } from "../../services/notificationPropertyService.js";
 
 const ownerQuery = (req) => ({ userId: req.user.id, userRole: "admin" });
 
@@ -17,7 +18,7 @@ export const getAdminNotifications = async (req, res) => {
       Notification.countDocuments({ ...ownerQuery(req), isRead: false }),
     ]);
 
-    return res.json({ success: true, data: notifications, pagination: { page, limit, total, pages: Math.ceil(total / limit) }, unreadCount });
+    return res.json({ success: true, data: await enrichNotificationList(notifications), pagination: { page, limit, total, pages: Math.ceil(total / limit) }, unreadCount });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Unable to load notifications" });
   }
@@ -31,7 +32,7 @@ export const markAdminNotificationRead = async (req, res) => {
     { new: true }
   );
   if (!notification) return res.status(404).json({ success: false, message: "Notification not found" });
-  return res.json({ success: true, data: notification });
+  return res.json({ success: true, data: await enrichNotification(notification) });
 };
 
 export const markAllAdminNotificationsRead = async (req, res) => {

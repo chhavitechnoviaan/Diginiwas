@@ -22,6 +22,11 @@ export function sellerEvents(model,d,c){
  if(!fresh&&['title','description','location','images','media'].some(changed))add('PROPERTY_DETAILS_UPDATED','Property details updated');
  if(!fresh&&changed('review.rejectionReason')&&d.review?.rejectionReason)add('PROPERTY_CORRECTION_REQUIRED','Property correction required',d.review.rejectionReason);
  }
+ if(model==='SavedProperty'&&fresh)add('PROPERTY_SAVED_BY_BUYER','Property saved by a buyer','A buyer saved your property.');
+ if(model==='PropertyOffer'){
+ if(fresh)add('PROPERTY_OFFER_RECEIVED','New property offer','A buyer submitted an offer for your property.');
+ else if(changed('status')&&['Accepted','Rejected','Withdrawn'].includes(d.status))add('PROPERTY_OFFER_'+d.status.toUpperCase(),'Property offer '+d.status.toLowerCase());
+ }
  if(model==='SellerBoostRequest'&&fresh)add('SELLER_BOOST_SUBMITTED','Promotion request submitted','Your assigned partner will review your promotion request.');
  if(model==='PromotionRequest'&&d.targetType==='PROPERTY')status('status',{Cancelled:['PROMOTION_CANCELLED','Property promotion cancelled']});
  if(model==='Lead'){

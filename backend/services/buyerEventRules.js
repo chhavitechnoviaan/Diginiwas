@@ -25,11 +25,16 @@ export function buyerEvents(model,d,c){
  if(changed('status')&&d.status==='No Show')add('BUYER_VISIT_NO_SHOW','Visit marked no show');
  if((changed('followUpAt')||changed('status'))&&d.status==='Follow-up'&&d.followUpAt)add('BUYER_VISIT_FOLLOWUP','Visit follow-up scheduled',`Follow-up: ${new Date(d.followUpAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}.`);}
  }
+ if(model==='SavedProperty'&&fresh)add('PROPERTY_SAVED','Property saved','The property has been added to your saved properties.');
+ if(model==='PropertyOffer'){
+ if(fresh)add('PROPERTY_OFFER_SUBMITTED','Offer submitted');
+ else if(changed('status')&&['Accepted','Rejected','Withdrawn'].includes(d.status))add('PROPERTY_OFFER_'+d.status.toUpperCase(),'Property offer '+d.status.toLowerCase());
+ }
  if(model==='SupportQuery'&&fresh)add('BUYER_SUPPORT_SUBMITTED','Support request received','Your support request has been submitted.');
  if(model==='NewProperty'&&!fresh){
- if(changed('price')&&d.status==='Live'&&d.isActive!==false)add('SAVED_PROPERTY_PRICE_CHANGED','Saved property price updated',`Current listed price: ₹${Number(d.price).toLocaleString('en-IN')}.`);
+ if((changed('price')||changed('rent'))&&d.status==='Live'&&d.isActive!==false){const amount=d.rent?.amount??d.price?.amount??d.price;add('SAVED_PROPERTY_PRICE_CHANGED','Saved property price updated',Number.isFinite(Number(amount))&&Number(amount)>0?`Current listed price: ₹${Number(amount).toLocaleString('en-IN')}.`:'The listed price has changed.');}
  if(changed('status')||changed('isActive')){const label=d.status==='Sold'?'sold':d.status==='Rented'?'rented':d.status==='Live'&&d.isActive!==false?'available':'unavailable';add('SAVED_PROPERTY_AVAILABILITY','Saved property '+label);}
- if(d.status==='Live'&&d.isActive!==false&&['images','description','title'].some(changed))add('SAVED_PROPERTY_UPDATED','Saved property details updated');
+ if(d.status==='Live'&&d.isActive!==false&&['images','media','description','title'].some(changed))add('SAVED_PROPERTY_UPDATED','Saved property details updated');
  }
  return out;
 }
