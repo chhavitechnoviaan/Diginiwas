@@ -1335,6 +1335,9 @@ export const refundCredits = async (req, res) => {
         });
       }
 
+      if (originalTransaction.type === "LEAD_UNLOCK_DEBIT" || originalTransaction.productCode === "LEAD_UNLOCK") {
+        return res.status(409).json({success:false,message:"Use the lead refund claim review API to refund lead unlock credits"});
+      }
       if (String(originalTransaction.partnerMongoId) !== String(partnerId)) {
         return res.status(400).json({
           success: false,

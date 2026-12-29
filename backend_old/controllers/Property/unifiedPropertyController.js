@@ -1,6 +1,7 @@
 import { enrichAdminCreators } from "../../utils/getPropertyCreator.js";
 import { withoutPrivateCreator } from "../../services/unifiedPropertyService.js";
 import mongoose from "mongoose";
+import { normalizePropertyImages } from "../../utils/propertyImages.js";
 import {
   buildUnifiedAdminQuery,
   findUnifiedProperties,
@@ -54,8 +55,8 @@ const setCommonFields = (set, body, existing) => {
       if (body.locality !== undefined) set.locality = body.locality;
       if (body.address !== undefined) set.address = body.address;
       if (body.pinCode !== undefined) set.pinCode = body.pinCode;
-      if (body.latitude !== undefined) set.latitude = Number(body.latitude);
-      if (body.longitude !== undefined) set.longitude = Number(body.longitude);
+      if (body.latitude !== undefined) set.latitude = body.latitude === null || body.latitude === "" ? null : Number(body.latitude);
+      if (body.longitude !== undefined) set.longitude = body.longitude === null || body.longitude === "" ? null : Number(body.longitude);
     } else {
       const location = { ...(existing.location || {}), ...(body.location || {}) };
       for (const [key, value] of Object.entries(flatLocation)) {
@@ -66,9 +67,13 @@ const setCommonFields = (set, body, existing) => {
       set.location = location;
     }
   } else if (body.location) {
-    set.location = body.location;
+    set.location = {...(existing.location || {}), ...body.location};
   }
 
+  for (const [key,max] of [["latitude",90],["longitude",180]]) {
+    const target = set.location || set;
+    if (Object.hasOwn(target,key)) { const raw=target[key]; const v=raw===null||raw===""?null:Number(raw); if(v!==null&&(!Number.isFinite(v)||Math.abs(v)>max))throw new Error(`Invalid ${key}`); target[key]=v; }
+  }
   for (const key of ["propertyLength","propertyWidth"]) if (body[key] !== undefined) {const v=body[key] === "" || body[key]===null ? null : Number(body[key]); if(v!==null&&(!Number.isFinite(v)||v<=0))throw new Error("Invalid property dimension");set[key]=v;}
   if(body.dimensionUnit!==undefined){if(!["Feet","Meter"].includes(body.dimensionUnit))throw new Error("Invalid dimension unit");set.dimensionUnit=body.dimensionUnit;}
   if (body.title !== undefined) set.title = body.title;
@@ -134,11 +139,34 @@ const prepareUpdate = (body, existing, files) => {
     if (body.media) set.media = body.media;
   }
 
-  if (files?.images?.length) {
-    const uploaded = normalizeUploadedImages(files.images);
-    const existingImages = existing?.media?.images || existing?.images || [];
-    if (["NewProperty"].includes(source)) set.images = [...existingImages, ...uploaded];
-    else set.media = { ...(existing.media || {}), images: [...existingImages, ...uploaded] };
+  // An explicitly supplied empty array means remove every existing image.
+  if (body.existingImages !== undefined || files?.images?.length) {
+    const current = normalizePropertyImages(existing);
+    let retained = current;
+    if (body.existingImages !== undefined) {
+      const requested = typeof body.existingImages === "string"
+        ? JSON.parse(body.existingImages) : body.existingImages;
+      if (!Array.isArray(requested)) throw new Error("existingImages must be an array");
+      const urls = new Set(requested.map(image => typeof image === "string" ? image : image?.url));
+      retained = current.filter(image => urls.has(image.url));
+      // Preserve multiplicity when identical URLs appear more than once.
+      const remaining = requested.map(image => typeof image === "string" ? image : image?.url);
+      retained = retained.filter(image => {
+        const index = remaining.indexOf(image.url);
+        if (index < 0) return false;
+        remaining.splice(index, 1);
+        return true;
+      });
+    }
+    const images = [...retained, ...normalizeUploadedImages(files?.images || [])];
+    const cover = images.findIndex(image => image.isCover);
+    const finalImages = images.map((image, index) => ({
+      ...image, isCover: index === (cover < 0 ? 0 : cover),
+    }));
+    if (source === "NewProperty" || Array.isArray(existing.images)) set.images = finalImages;
+    if (source !== "NewProperty" || Array.isArray(existing.media?.images)) {
+      set.media = { ...(existing.media || {}), ...(set.media || {}), images: finalImages };
+    }
   }
 
   const requestedVideoUrl = typeof body.videoUrl === "string"

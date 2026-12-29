@@ -1,13 +1,15 @@
 import { queueExternalNotification } from "./externalNotificationService.js";
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
+import { enrichNotification } from "./notificationPropertyService.js";
 import { pushNotification } from "./pushService.js";
 
 // Create only after a successful business state change. The same eventKey is idempotent per recipient.
 export async function notifyUser({ userId, userRole, title, message, type = "GENERAL", actionUrl = "", entityType = "", entityId = null, data = {}, eventKey }) {
   if (!mongoose.isValidObjectId(userId) || !userRole || !title) return null;
-  const payload = { userId, userRole: String(userRole).toLowerCase(), title, message, type, actionUrl, entityType, entityId: mongoose.isValidObjectId(entityId) ? entityId : null, data };
+  let payload = { userId, userRole: String(userRole).toLowerCase(), title, message, type, actionUrl, entityType, entityId: mongoose.isValidObjectId(entityId) ? entityId : null, data };
   try {
+    payload = await enrichNotification(payload);
     let notification;
     let created = false;
     if (eventKey) {

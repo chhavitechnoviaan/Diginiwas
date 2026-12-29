@@ -1,3 +1,4 @@
+import { areaPricing } from './propertyAreaPricing.js';
 import { normalizePropertyImages, propertyImageUrl } from './propertyImages.js';
 
 const pick = (obj, keys) => Object.fromEntries(keys.split(' ').filter(k => Object.hasOwn(obj || {}, k)).map(k => [k, obj[k]]));
@@ -48,5 +49,5 @@ export const publicProperty = (p, buyerLocation) => {
   out.distanceKm=Number.isFinite(d)?Number(d.toFixed(2)):null;
   out.sameCity=buyerLocation?Boolean(cityKey(buyerLocation.city)&&cityKey(buyerLocation.city)===cityKey(location.city)):Boolean(p.sameCity);
   if(p.promotion) { out.promotion=pick(p.promotion,'boost featured localityTop sponsored score featureKeys plans expiresAt priorityPlacement'); if(Array.isArray(out.promotion.plans)) out.promotion.plans=out.promotion.plans.map(plan=>pick(plan,'code name expiresAt')); }
-  return out;
+  return {...out,...areaPricing(p)};
 };

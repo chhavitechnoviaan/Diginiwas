@@ -1,3 +1,5 @@
+import { insightRange } from "../../utils/insightRules.js";
+import { getInsights } from "../../services/insightsService.js";
 
 // import mongoose from "mongoose";
 // import Seller from "../../models/Seller.js";
@@ -1401,6 +1403,10 @@ export const getSellerSummary = async (
       });
     }
 
+    let range;
+    try { range = insightRange(req.query,new Date(),"all"); }
+    catch(error) { return res.status(400).json({success:false,message:error.message}); }
+
     const seller =
       await Seller.findById(id)
         .select(
@@ -1426,13 +1432,16 @@ export const getSellerSummary = async (
         )
         .lean();
 
-    const ids = properties.map(p=>p._id);
-    const [inquiries,siteVisits] = await Promise.all([Lead.countDocuments({"property.propertyMongoId":{$in:ids}}),Visit.countDocuments({propertyId:{$in:ids}})]);
-    const recordedViews = properties.map(p=>p.viewCount ?? p.views).filter(v=>typeof v==="number" && Number.isFinite(v));
-    const views = recordedViews.length ? recordedViews.reduce((sum,v)=>sum+v,0) : null;
+    const insights=await getInsights("seller",id,range);
+    const recordedViews=properties.map(p=>p.viewCount ?? p.views).filter(v=>typeof v==="number" && Number.isFinite(v));
+    const legacyViews=recordedViews.length ? recordedViews.reduce((sum,v)=>sum+v,0) : null;
     return res.status(200).json({
       success: true,
-      data: {...buildPropertyStats(properties),inquiries,siteVisits,views,isVerified:seller.isVerified},
+      data: {...buildPropertyStats(properties), ...insights,
+        inquiries:insights.enquiries, siteVisits:insights.totalVisits,
+        siteVisitsScheduledAndDone:insights.siteVisits,
+        views:insights.propertyViews, legacyViews,
+        isVerified:seller.isVerified, insights},
     });
   } catch (error) {
     return res.status(500).json({

@@ -190,6 +190,8 @@ export const apiAccessControl = (req, res, next) => {
   }
 
   return protect(req, res, () => {
+    // These two buyer reads enforce buyer self-access in their handlers.
+    if (method === "GET" && /^\/buyers\/(?:[^/]+\/dashboard|me\/insights)\/?$/.test(path)) return next();
     if (isAdminOnly(method, path)) {
       return requireAdmin(req, res, next);
     }

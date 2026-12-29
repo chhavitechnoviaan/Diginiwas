@@ -590,6 +590,15 @@ const propertySnapshotSchema = new mongoose.Schema(
       default: "",
     },
 
+    propertyType: { type: String, default: "" },
+    areaValue: { type: Number, default: null },
+    areaUnit: { type: String, default: null },
+    areaType: { type: String, default: null },
+    priceAmount: { type: Number, default: null },
+    priceUnit: { type: String, default: null },
+    pricePerArea: { type: Number, default: null },
+    pricePerAreaUnit: { type: String, default: null },
+
     // Who originally added the property
     addedByRole: {
       type: String,
@@ -865,6 +874,10 @@ const leadSchema = new mongoose.Schema(
       type: assignedSubPartnerSchema,
       default: () => ({}),
     },
+
+    lastConversationNote: { select: false, type: String, default: "", maxlength: 2000, trim: true },
+    lastConversationAt: { select: false, type: Date, default: null },
+    lastConversationUpdatedBy: { select: false, type: mongoose.Schema.Types.ObjectId, ref: "Partner", default: null },
 
     // "Lead unlocked by assigned partner/team member" is an event,
     // not a terminal status.

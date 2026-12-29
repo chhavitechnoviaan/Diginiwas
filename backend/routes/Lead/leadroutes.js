@@ -112,7 +112,9 @@ import {
   removeLeadSubPartnerAllocation,
 } from "../../controllers/Lead/leadcontroller.js";
 import { protect, requireAdmin } from "../../middleware/authMiddleware.js";
-import { createLeadRefundRequest, getLeadRefundRequests, reviewLeadRefundRequest } from "../../controllers/Lead/leadRefundRequestController.js";
+import { createLeadRefundRequest, getLeadRefundRequests, getMyLeadRefundRequests, reviewLeadRefundRequest } from "../../controllers/Lead/leadRefundRequestController.js";
+
+import { updateLastConversation } from "../../controllers/Lead/leadConversationController.js";
 
 const router = express.Router();
 const ownPartner=(req,res,next)=>["partner","agent","team_manager","agency_owner"].includes(req.user.role)&&String(req.user.id)===req.params.partnerId?next():res.status(403).json({success:false,message:"Partner access required"});
@@ -145,12 +147,14 @@ router.post(
   createLead
 );
 
+router.get("/refund-requests/me", protect, getMyLeadRefundRequests);
+router.post("/refund-requests", protect, createLeadRefundRequest);
 router.get("/refund-requests", protect, requireAdmin, getLeadRefundRequests);
 router.patch("/refund-requests/:requestId/review", protect, requireAdmin, reviewLeadRefundRequest);
 
 router.get(
   "/",
-  getLeads
+  protect, requireAdmin, getLeads
 );
 
 router.patch(
@@ -179,6 +183,7 @@ router.patch(
 );
 
 router.post("/:id/refund-request", protect, createLeadRefundRequest);
+router.patch("/:id/last-conversation", protect, updateLastConversation);
 
 router.patch(
   "/:id/allocate-subpartner",
@@ -217,7 +222,7 @@ router.patch(
 
 router.get(
   "/:id",
-  getLeadById
+  protect, requireAdmin, getLeadById
 );
 
 export default router;

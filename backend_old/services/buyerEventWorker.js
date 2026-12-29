@@ -5,10 +5,11 @@ import Lead from '../models/Lead.js';
 import Visit from '../models/Visit.js';
 import Property from '../models/NewProperty.js';
 import SavedProperty from '../models/SavedProperty.js';
+import PropertyOffer from '../models/PropertyOffer.js';
 import SupportQuery from '../models/SupportQuery.js';
 import {notifyUser} from './notificationService.js';
 import {buyerEvents} from './buyerEventRules.js';
-const models=[Buyer,Lead,Visit,Property,SupportQuery];
+const models=[Buyer,Lead,Visit,Property,SupportQuery,SavedProperty,PropertyOffer];
 async function publish(id,e,model,d,key){if(!mongoose.isValidObjectId(id))return;const n=await notifyUser({...e,userId:id,userRole:'buyer',entityType:model,entityId:d._id,eventKey:key});if(!n)throw Error('Buyer notification persistence failed');}
 export async function startBuyerEventWorker(){
  const db=mongoose.connection.db,state=db.collection('buyer_event_checkpoints'),map=new Map(models.map(m=>[m.collection.name,m.modelName]));

@@ -25,7 +25,7 @@ export function adminEvents(model, d, change) {
  if(d.type==='PURCHASE')add('CREDIT_PURCHASE','New credit purchase','/wallet-credits',`Credits: ${d.credits}.`);
  else if(d.type==='REFUND'||d.direction==='DEBIT')add(d.type==='REFUND'?'CREDIT_REFUND':'CREDIT_DEDUCTION',d.type==='REFUND'?'Credit refund':'Credit deduction','/wallet-credits',`Credits: ${d.credits}. Balance: ${d.balanceAfter}.`);
  }break;
- case 'LeadRefundRequest': if(!fresh)status('status',['Approved','Rejected'],v=>add('LEAD_REFUND_'+v.toUpperCase(),`Lead refund ${v.toLowerCase()}`,'/lead-management'));break;
+ case 'LeadRefundRequest': if(!fresh)status('status',['Approved','Rejected'],v=>add('LEAD_REFUND_'+v.toUpperCase(),`Lead refund ${v.toLowerCase()}`,`/leads-dashboard?tab=refunds&refundRequestId=${d._id}`));break;
  case 'Visit': if(!fresh){status('approvalStatus',['Approved','Rejected'],v=>add('VISIT_'+v.toUpperCase(),`Visit ${v.toLowerCase()}`,'/visit-management'));status('status',['Cancelled','Completed'],v=>add('VISIT_'+v.toUpperCase(),`Visit ${v.toLowerCase()}`,'/visit-management'));}break;
  case 'SupportQuery': if(fresh)add('SUPPORT_QUERY','New support query','/notifications',`Subject: ${d.subject}. Message: ${d.message}`);break;
  }

@@ -3432,6 +3432,10 @@ import { actorRole, sameId } from "../../utils/insightRules.js";
 
 
 import mongoose from "mongoose";
+import { areaPricing } from "../../utils/propertyAreaPricing.js";
+import LeadRefundRequest from "../../models/LeadRefundRequest.js";
+import { canEditConversation, lastNoteFields } from "../../utils/partnerLeadAccess.js";
+import { canClaimLead } from "../../utils/leadRefundRules.js";
 
 import Lead, {
   LEAD_STATUSES,
@@ -3550,6 +3554,7 @@ const buildPropertySnapshot = (
       : null;
 
   return {
+    ...areaPricing(property),
     propertyMongoId:
       property._id,
 
@@ -4144,7 +4149,7 @@ const canPartnerSeeLead = (lead, partner) => {
   return false;
 };
 
-const shapeLeadForPartner = async (leadLike, partner) => {
+const shapeLeadForPartner = async (leadLike, partner, propertyLookup, claimLookup) => {
   const raw = typeof leadLike?.toObject === "function" ? leadLike.toObject() : { ...leadLike };
   const consent = Boolean(raw?.buyer?.consentVerified);
   const unlocked = Boolean(raw?.isUnlockedByPartner);
@@ -4183,8 +4188,17 @@ const shapeLeadForPartner = async (leadLike, partner) => {
     };
   }
 
-  const property = unlocked && raw.property?.propertyMongoId ? await Property.findById(raw.property.propertyMongoId).select("title status propertyVerificationStatus").lean() : null;
-  raw.propertyDetails = unlocked ? {propertyId:raw.property?.propertyMongoId,title:property?.title || raw.property?.title,available:property?.status === "Live" && property?.propertyVerificationStatus === "Verified"} : null;
+  const propertyId=raw.property?.propertyMongoId;
+  const property = propertyId ? (propertyLookup ? propertyLookup.get(String(propertyId)) : await Property.findById(propertyId).lean()) : null;
+  const snapshotPricing = raw.property?.areaValue != null ? Object.fromEntries(['propertyType','areaValue','areaUnit','areaType','priceAmount','priceUnit','pricePerArea','pricePerAreaUnit'].map(k=>[k,raw.property[k]??null])) : null;
+  const pricing = property ? areaPricing(property) : snapshotPricing || areaPricing(raw.property || {});
+  if (raw.property) raw.property={...raw.property,...pricing, pricingSource:property?'current':snapshotPricing?'snapshot':'unavailable'};
+  raw.propertyDetails = unlocked ? {propertyId,title:property?.title || raw.property?.title,available:property?.status === "Live" && property?.propertyVerificationStatus === "Verified" && property?.isActive!==false,...pricing} : null;
+  raw.canEditLastConversation=canEditConversation(raw,partner);
+  Object.assign(raw,raw.canEditLastConversation?lastNoteFields(raw):lastNoteFields({}));
+  const claim=claimLookup ? claimLookup.get(String(raw._id)) : await LeadRefundRequest.findOne({leadMongoId:raw._id,partnerMongoId:partner._id}).sort({createdAt:-1}).lean();
+  raw.refundClaim=claim ? { _id:claim._id,status:claim.status,reason:claim.reason,createdAt:claim.createdAt,reviewedAt:claim.reviewedAt||null,creditsClaimed:claim.creditsClaimed||0,refundedCredits:claim.refundedCredits||0,adminRemarks:claim.adminRemarks||"" } : null;
+  raw.canSubmitRefundClaim=canClaimLead(raw,partner)&&!claim&&!raw.unlockCredit?.refundTransactionId&&!raw.unlockCredit?.refundedCredits;
   return raw;
 };
 
@@ -4303,7 +4317,7 @@ export const getLeads =
         total,
       ] =
         await Promise.all([
-          Lead.find(query)
+          Lead.find(query).select("+lastConversationNote +lastConversationAt +lastConversationUpdatedBy")
             .sort({
               createdAt: -1,
             })
@@ -4393,7 +4407,7 @@ export const getLeadById =
       let lead =
         await Lead.findOne(
           query
-        );
+        ).select("+lastConversationNote +lastConversationAt +lastConversationUpdatedBy");
 
       if (!lead) {
         return res
@@ -4740,7 +4754,7 @@ export const unlockLeadByPartner = async (req, res) => {
     let requester;
 
     await session.withTransaction(async () => {
-      lead = await Lead.findById(req.params.id).session(session);
+      lead = await Lead.findById(req.params.id).select("+lastConversationNote +lastConversationAt +lastConversationUpdatedBy").session(session);
 
       if (!lead) {
         throw Object.assign(new Error("Lead not found"), { http: 404 });
@@ -5006,7 +5020,7 @@ export const getPartnerVisibleLeads = async (req, res) => {
     const limitNo = Math.min(Math.max(Number(limit) || 20, 1), 100);
 
     const [leads, total] = await Promise.all([
-      Lead.find(query)
+      Lead.find(query).select("+lastConversationNote +lastConversationAt +lastConversationUpdatedBy")
         .sort({ createdAt: -1 })
         .skip((pageNo - 1) * limitNo)
         .limit(limitNo)
@@ -5014,9 +5028,15 @@ export const getPartnerVisibleLeads = async (req, res) => {
       Lead.countDocuments(query),
     ]);
 
+    const [properties,claims]=await Promise.all([
+      Property.find({_id:{$in:leads.map(l=>l.property?.propertyMongoId).filter(Boolean)}}).lean(),
+      LeadRefundRequest.find({leadMongoId:{$in:leads.map(l=>l._id)},partnerMongoId:partner._id}).sort({createdAt:-1}).lean()
+    ]);
+    const propertyLookup=new Map(properties.map(p=>[String(p._id),p]));
+    const claimLookup=new Map();for(const claim of claims)if(!claimLookup.has(String(claim.leadMongoId)))claimLookup.set(String(claim.leadMongoId),claim);
     return res.json({
       success: true,
-      data: await Promise.all(leads.map((lead) => shapeLeadForPartner(lead, partner))),
+      data: await Promise.all(leads.map((lead) => shapeLeadForPartner(lead, partner,propertyLookup,claimLookup))),
       pagination: {
         page: pageNo,
         limit: limitNo,
@@ -5058,7 +5078,7 @@ export const getPartnerVisibleLeadById = async (req, res) => {
     }
 
     const query = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { leadId: id };
-    const lead = await Lead.findOne(query).lean();
+    const lead = await Lead.findOne(query).select("+lastConversationNote +lastConversationAt +lastConversationUpdatedBy").lean();
 
     if (!lead) {
       return res.status(404).json({ success: false, message: "Lead not found" });

@@ -430,3 +430,9 @@ export const removeLeadSubPartnerAllocationApi = async (leadId, payload) => {
   );
   return response.data;
 };
+
+export const getLeadRefundRequestsApi = async (params = {}) =>
+  (await axios.get(`${LEAD_API}/refund-requests`, { params })).data;
+
+export const reviewLeadRefundRequestApi = async (id, payload) =>
+  (await axios.patch(`${LEAD_API}/refund-requests/${id}/review`, payload)).data;

@@ -259,7 +259,7 @@ const normalizeForResponse = (doc, location) => {
   const loc = propertyLocation(doc);
   const distanceKm = distanceBetween(location,loc);
   const sameCity = Boolean(cityKey(location?.city) && cityKey(location.city) === cityKey(loc.city));
-  return { ...property, location:loc, distanceKm, sameCity, promotion: {sponsored:false,score:0} };
+  return { ...property, viewCount: typeof (doc.viewCount ?? doc.views) === "number" ? (doc.viewCount ?? doc.views) : 0, location:loc, distanceKm, sameCity, promotion: {sponsored:false,score:0} };
 };
 
 const sortProperties = (properties, location, sort) => {
@@ -271,6 +271,7 @@ const sortProperties = (properties, location, sort) => {
     if (a.sameCity !== b.sameCity) return a.sameCity ? -1 : 1;
     if (Boolean(a.promotion?.sponsored) !== Boolean(b.promotion?.sponsored)) return a.promotion?.sponsored ? -1 : 1;
     if (distanceOrder(a,b)) return distanceOrder(a,b);
+    if (Number(b.viewCount || 0) !== Number(a.viewCount || 0)) return Number(b.viewCount || 0) - Number(a.viewCount || 0);
     return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
   });
 };
@@ -303,11 +304,25 @@ export const searchProperties = async (req, res) => {
 
     // Location filtering must never silently fall back to another city. If Bhopal
     // has no matching inventory, return an empty result rather than Jaipur/another city.
-    const docs = await collection.find({ $and: baseClauses }).toArray();
-    const fallbackUsed = false;
+    let docs = await collection.find({ $and: baseClauses }).toArray();
+    let fallbackUsed = false;
+    if (query.nearby === "true" && effectiveCity && lat !== null && lng !== null &&
+        (!locationCity || cityKey(locationCity) === cityKey(effectiveCity))) {
+      const radius = Math.min(500, Math.max(1, Number(process.env.NEARBY_RADIUS_KM) || 200));
+      const candidates = await collection.find({$and:buildClauses(effectiveQuery,{includeCity:false})}).toArray();
+      const seen = new Set(docs.map(p=>String(p._id)));
+      const nearby = candidates.filter(p=>{
+        const d=distanceBetween(location,propertyLocation(p));
+        return !seen.has(String(p._id)) && d !== null && d <= radius;
+      });
+      fallbackUsed = nearby.length > 0;
+      docs = [...docs,...nearby];
+    }
 
     const approved = await approvedPropertyPromotions();
-    const ranked = sortProperties(docs.map(doc => ({...normalizeForResponse(doc,location),promotion:approved.get(String(doc._id)) || {sponsored:false,score:0}})), location, query.sort);
+    const promotionFor = doc => { const legacy = propertyPromotionInfo(doc); const current = approved.get(String(doc._id)); return {...legacy,...current,boost:Boolean(legacy.boost || current?.boost),sponsored:Boolean(legacy.sponsored || current?.sponsored)}; };
+    if (mode === "boosted") docs = docs.filter(doc => promotionFor(doc).boost);
+    const ranked = sortProperties(docs.map(doc => ({...normalizeForResponse(doc,location),promotion:promotionFor(doc)})), location, query.sort);
     const total = ranked.length;
     const skip = (page - 1) * limit;
     const properties = ranked.slice(skip, skip + limit);

@@ -1,3 +1,4 @@
+import insightsRoutes from "./routes/insightsRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import { startBuyerEventWorker, startBuyerReminders } from "./services/buyerEventWorker.js";
 import { startPartnerEventWorker, startPartnerReminders } from "./services/partnerEventWorker.js";
@@ -99,6 +100,7 @@ app.use(express.urlencoded({ extended: true }));
 const mountApiRoutes = (basePath) => {
   // Keep specific mobile/discovery endpoints before dynamic property /:id.
   app.use(basePath, publicAppV1Routes);
+  app.use(basePath, insightsRoutes);
   app.use(`${basePath}/seo`, seoRoutes);
 
   // Public website properties always come from NewProperty.

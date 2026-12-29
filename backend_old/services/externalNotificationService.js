@@ -19,8 +19,15 @@ export async function queueExternalNotification(n){
  const lines=[`Dear ${p.name},`,`Your ${label} request has been reviewed and could not be approved at this time.`,`Request ID: ${ref}`,`Status: Rejected`,...(kind==='property'?[`Property: ${d.propertyCode||''} ${d.propertyTitle||''}`]:[]),...(kind==='account'?[]:[`Plan: ${plan}`,`Credits refunded: ${refund}`]),`Reason: ${reason}`,'Please review the feedback and contact support if you need assistance.','Warm regards, Team DigiNiwas'];
  if(p.email) await enqueue(`${key}:email`,'email',{to:p.email,title:`${label} — Rejected`,lines});
 }
+export async function queueVisitWhatsApp(key,values){
+ if(!process.env.WHATSAPP_ADMIN_PHONE||!process.env.WHATSAPP_TOKEN||!process.env.WHATSAPP_PHONE_NUMBER_ID||!process.env.WHATSAPP_RESCHEDULE_TEMPLATE||!process.env.WHATSAPP_GRAPH_VERSION)throw new Error("WhatsApp configuration missing");
+ await enqueue(`${key}:whatsapp`,"whatsapp",{values});
+}
 async function send(job){
  const p=job.payload;
+ if(job.channel==='whatsapp'){
+ const response=await fetch(`https://graph.facebook.com/${process.env.WHATSAPP_GRAPH_VERSION}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,{method:'POST',headers:{Authorization:`Bearer ${process.env.WHATSAPP_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',to:process.env.WHATSAPP_ADMIN_PHONE,type:'template',template:{name:process.env.WHATSAPP_RESCHEDULE_TEMPLATE,language:{code:process.env.WHATSAPP_TEMPLATE_LANGUAGE||'en'},components:[{type:'body',parameters:p.values.map(text=>({type:'text',text}))}]}}),signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error(`WhatsApp HTTP ${response.status}`);return;
+ }
  if(job.channel==='email'){
   if(!process.env.SMTP_HOST||!process.env.SMTP_USER||!process.env.SMTP_PASS) throw new Error('SMTP configuration missing');
   const transport=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:process.env.SMTP_SECURE==='true',auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS},connectionTimeout:10000,socketTimeout:15000});
@@ -31,7 +38,7 @@ async function send(job){
 }
 let busy=false;
 export async function processNotificationDeliveries(){ if(busy)return; busy=true; try{for(let i=0;i<20;i++){
- const job=await Delivery.findOneAndUpdate({status:{$in:['Pending','Retry']},nextAt:{$lte:new Date()},channel:'email'},{$set:{status:'Sending'},$inc:{attempts:1}},{new:true,sort:{nextAt:1}}); if(!job)break;
+ const job=await Delivery.findOneAndUpdate({status:{$in:['Pending','Retry']},nextAt:{$lte:new Date()},channel:{$in:['email','whatsapp']}},{$set:{status:'Sending'},$inc:{attempts:1}},{new:true,sort:{nextAt:1}}); if(!job)break;
  try{await send(job);await Delivery.updateOne({_id:job._id},{$set:{status:'Sent',lastError:''}});}catch(e){await Delivery.updateOne({_id:job._id},{$set:{status:job.attempts>=5?'Failed':'Retry',nextAt:new Date(Date.now()+60000*2**job.attempts),lastError:String(e.response?.status||e.code||e.message).slice(0,200)}});}
  }}catch(e){console.error('Notification worker error',e.code||e.name);}finally{busy=false;}}
 export function startNotificationWorker(){const timer=setInterval(processNotificationDeliveries,15000);timer.unref();}

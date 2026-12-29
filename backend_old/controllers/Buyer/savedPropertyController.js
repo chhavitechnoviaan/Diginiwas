@@ -1,3 +1,4 @@
+import { ownsBuyerId } from "../../utils/insightRules.js";
 import mongoose from "mongoose";
 import SavedProperty from "../../models/SavedProperty.js";
 import Buyer from "../../models/Buyer.js";
@@ -7,6 +8,7 @@ import { savedPropertyMediaAndNumbers } from "../../utils/savedPropertySnapshot.
 export const saveProperty = async (req, res) => {
   try {
     const { buyerId, propertyId } = req.body;
+    if (!ownsBuyerId(req.user,buyerId)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (!buyerId || !propertyId) {
       return res.status(400).json({
@@ -100,6 +102,7 @@ export const saveProperty = async (req, res) => {
 export const getBuyerSavedProperties = async (req, res) => {
   try {
     const { buyerId } = req.params;
+    if (!ownsBuyerId(req.user,buyerId)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (!mongoose.Types.ObjectId.isValid(buyerId)) {
       return res.status(400).json({
@@ -131,6 +134,7 @@ export const getBuyerSavedProperties = async (req, res) => {
 export const checkSavedProperty = async (req, res) => {
   try {
     const { buyerId, propertyId } = req.params;
+    if (!ownsBuyerId(req.user,buyerId)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (
       !mongoose.Types.ObjectId.isValid(buyerId) ||
@@ -164,6 +168,7 @@ export const checkSavedProperty = async (req, res) => {
 export const removeSavedProperty = async (req, res) => {
   try {
     const { buyerId, propertyId } = req.params;
+    if (!ownsBuyerId(req.user,buyerId)) return res.status(403).json({success:false,message:"Access denied"});
 
     if (
       !mongoose.Types.ObjectId.isValid(buyerId) ||

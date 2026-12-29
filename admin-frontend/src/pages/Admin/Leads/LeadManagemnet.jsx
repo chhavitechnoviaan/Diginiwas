@@ -1316,6 +1316,12 @@ function LeadDetail({
             </div>
           </InfoCard>
 
+          {lead.lastConversationNote && (
+            <InfoCard title="Last Conversation" icon={<MessageSquare size={15} />}>
+              <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{lead.lastConversationNote}</p>
+              {lead.lastConversationAt && <p className="mt-2 text-xs text-slate-500">Updated {new Date(lead.lastConversationAt).toLocaleString()}</p>}
+            </InfoCard>
+          )}
           <InfoCard
             title="Contact History"
             icon={

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Workflow, Target } from "lucide-react";
+import { LayoutDashboard, Workflow, Target, Wallet } from "lucide-react";
 import AdminModuleShell from "../../../components/AdminModuleShell";
 import Leads from "./Leads";
 import LeadManagement from "./LeadManagemnet";
+import RefundClaims from "./RefundClaims";
 
 export default function LeadDashboard() {
   const location = useLocation();
@@ -14,12 +15,13 @@ export default function LeadDashboard() {
   );
   const requestedTab = searchParams.get("tab");
   const requestedLeadId = searchParams.get("leadId");
-  const initial = requestedTab === "leads" ? "operations" : "management";
+  const refundRequestId = searchParams.get("refundRequestId");
+  const initial = refundRequestId || requestedTab === "refunds" ? "refunds" : requestedTab === "leads" ? "operations" : "management";
   const [active, setActive] = useState(initial);
 
   useEffect(() => {
-    setActive(requestedTab === "leads" ? "operations" : "management");
-  }, [requestedTab]);
+    setActive(initial);
+  }, [initial]);
 
   const closeLead = () =>
     navigate("/leads-dashboard?tab=promotions", { replace: true });
@@ -36,6 +38,11 @@ export default function LeadDashboard() {
         />
       ),
     },
+    refunds: {
+      label: "Refund Claims",
+      icon: Wallet,
+      component: <RefundClaims requestId={refundRequestId} onClearRequest={() => navigate("/leads-dashboard?tab=refunds")} />,
+    },
     operations: {
       label: "Lead Operations",
       icon: Workflow,
@@ -48,7 +55,7 @@ export default function LeadDashboard() {
     navigate(
       key === "operations"
         ? "/leads-dashboard?tab=leads"
-        : "/leads-dashboard?tab=promotions"
+        : key === "refunds" ? "/leads-dashboard?tab=refunds" : "/leads-dashboard?tab=promotions"
     );
   };
 

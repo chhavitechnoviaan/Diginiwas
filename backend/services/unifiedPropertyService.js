@@ -1,5 +1,6 @@
 import { creatorSearchClauses, enrichAdminCreators } from "../utils/getPropertyCreator.js";
 import mongoose from "mongoose";
+import { areaPricing } from "../utils/propertyAreaPricing.js";
 import { normalizePropertyImages } from "../utils/propertyImages.js";
 
 const COLLECTION_NAME = "newproperties";
@@ -142,7 +143,7 @@ export const normalizeUnifiedProperty = (doc = {}) => {
     },
   };
 
-  return normalized;
+  return {...normalized,...areaPricing({ ...doc, propertyType })};
 };
 
 export const getPropertyCollection = () => {

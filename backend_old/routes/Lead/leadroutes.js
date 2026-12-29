@@ -17,6 +17,7 @@
 // } from "../../controllers/Lead/leadController.js";
 
 // const router = express.Router();
+// const ownPartner=(req,res,next)=>["partner","agent","team_manager","agency_owner"].includes(req.user.role)&&String(req.user.id)===req.params.partnerId?next():res.status(403).json({success:false,message:"Partner access required"});
 
 // // IMPORTANT:
 // // Specific routes must stay above /:id.
@@ -114,6 +115,7 @@ import { protect, requireAdmin } from "../../middleware/authMiddleware.js";
 import { createLeadRefundRequest, getLeadRefundRequests, reviewLeadRefundRequest } from "../../controllers/Lead/leadRefundRequestController.js";
 
 const router = express.Router();
+const ownPartner=(req,res,next)=>["partner","agent","team_manager","agency_owner"].includes(req.user.role)&&String(req.user.id)===req.params.partnerId?next():res.status(403).json({success:false,message:"Partner access required"});
 
 // IMPORTANT:
 // Specific routes must stay above /:id.
@@ -125,12 +127,12 @@ router.get(
 // Partner-side lead visibility. Keep above /:id routes.
 router.get(
   "/partner/:partnerId",
-  getPartnerVisibleLeads
+  protect, ownPartner, getPartnerVisibleLeads
 );
 
 router.get(
   "/partner/:partnerId/:id",
-  getPartnerVisibleLeadById
+  protect, ownPartner, getPartnerVisibleLeadById
 );
 
 router.post(
@@ -180,7 +182,7 @@ router.post("/:id/refund-request", protect, createLeadRefundRequest);
 
 router.patch(
   "/:id/allocate-subpartner",
-  allocateLeadToSubPartner
+  protect, allocateLeadToSubPartner
 );
 
 router.patch(

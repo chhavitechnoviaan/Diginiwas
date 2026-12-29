@@ -7,13 +7,17 @@ import Visit from '../models/Visit.js';
 import Lead from '../models/Lead.js';
 import Boost from '../models/SellerBoostRequest.js';
 import Partner from '../models/Partner.js';
+import SavedProperty from '../models/SavedProperty.js';
+import PropertyOffer from '../models/PropertyOffer.js';
+import {sellerOwnsProperty} from '../utils/sellerPropertyOwnership.js';
 import {notifyUser} from './notificationService.js';
 import {sellerEvents} from './sellerEventRules.js';
-const models=[Seller,Property,Promotion,Visit,Lead,Boost,Partner];
+const models=[Seller,Property,Promotion,Visit,Lead,Boost,Partner,SavedProperty,PropertyOffer];
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-async function owner(p){if(!p)return null;const a=p.addedBy||{};if(String(a.role).toLowerCase()==='seller'&&mongoose.isValidObjectId(a.userId))return a.userId;if(a.sellerId)return (await Seller.findOne({sellerId:a.sellerId}).select('_id').lean())?._id;return null;}
+async function owner(p,strict=false){if(!p)return null;const a=p.addedBy||{};const id=p.createdBy?.id||a.userId;if(id&&sellerOwnsProperty({id,role:'seller'},p))return id;if(strict)return null; // retain legacy owner routing for pre-existing events
+if(String(a.role).toLowerCase()==='seller'&&mongoose.isValidObjectId(a.userId))return a.userId;if(a.sellerId)return (await Seller.findOne({sellerId:a.sellerId}).select('_id').lean())?._id;return null;}
 async function publish(id,e,model,d,key){if(!id)return;const n=await notifyUser({...e,userId:id,userRole:'seller',entityType:model,entityId:d._id,eventKey:key,data:{propertyId:String(d.propertyId||d.propertyMongoId||d.property?.propertyMongoId||(model==='NewProperty'?d._id:''))}});if(!n)throw Error('Seller notification persistence failed');}
-async function propertyOwner(id){return mongoose.isValidObjectId(id)?owner(await Property.findById(id).lean()):null;}
+async function propertyOwner(id,strict=false){return mongoose.isValidObjectId(id)?owner(await Property.findById(id).lean(),strict):null;}
 export async function startSellerEventWorker(){
  const db=mongoose.connection.db, state=db.collection('seller_event_checkpoints'), map=new Map(models.map(m=>[m.collection.name,m.modelName]));
  while(true){let stream;try{
@@ -21,7 +25,7 @@ export async function startSellerEventWorker(){
  if(!cp.token){for await(const p of Property.find({'addedBy.role':{$in:['Seller','seller']}}).select('addedBy').lean().cursor()){const id=await owner(p);if(id)await state.updateOne({_id:`property:${p._id}`},{$set:{sellerId:id}},{upsert:true});}}
  stream=db.watch([{$match:{'ns.coll':{$in:[...map.keys()]},operationType:{$in:['insert','update','delete']}}}],{fullDocument:'updateLookup',...(cp.token?{resumeAfter:cp.token}:{startAtOperationTime:cp.startAt})});
  for await(const c of stream){const model=map.get(c.ns.coll),d=c.fullDocument,key=hash(c._id);if(d){
- let id=model==='Seller'?d._id:model==='NewProperty'?await owner(d):model==='SellerBoostRequest'?d.sellerId:model==='Lead'?await propertyOwner(d.property?.propertyMongoId):await propertyOwner(d.propertyMongoId||d.propertyId);
+ let id=model==='Seller'?d._id:model==='NewProperty'?await owner(d):['SellerBoostRequest','PropertyOffer'].includes(model)?d.sellerId:model==='Lead'?await propertyOwner(d.property?.propertyMongoId):await propertyOwner(d.propertyMongoId||d.propertyId,model==='SavedProperty');
  for(const e of sellerEvents(model,d,c))await publish(id,e,model,d,`seller-event:${key}:${e.type}`);
  if(model==='NewProperty'&&id)await state.updateOne({_id:`property:${d._id}`},{$set:{sellerId:id}},{upsert:true});
  if(model==='Partner'&&c.operationType==='update'&&(c.updateDescription?.updatedFields?.isBlocked===true||c.updateDescription?.updatedFields?.isDeleted===true||c.updateDescription?.updatedFields?.applicationStatus==='Suspended')){for await(const p of Property.find({'assignedPartner.partnerId':d._id}).lean().cursor())await publish(await owner(p),{type:'ASSIGNED_PARTNER_INACTIVE',title:'Assigned partner unavailable',message:'Your assigned partner is no longer active.'},'NewProperty',p,`seller-event:${key}:${p._id}`);}

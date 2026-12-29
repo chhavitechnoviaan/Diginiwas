@@ -1,3 +1,5 @@
+import { ownsBuyerId, insightRange, actorRole } from "../../utils/insightRules.js";
+import { getInsights } from "../../services/insightsService.js";
 // import Buyer from '../../models/Buyer.js'; 
 
 // // 1. Get All Buyers (Sabi Buyers ko fetch karne ke liye)
@@ -205,6 +207,12 @@ export const getBuyerById = async (req, res) => {
 export const getBuyerDashboard = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!ownsBuyerId(req.user,id)) return res.status(403).json({success:false,message:"Access denied"});
+    let range;
+    try { range = insightRange(req.query,new Date(),"all"); }
+    catch (error) { return res.status(400).json({success:false,message:error.message}); }
+    const isAdmin=actorRole(req.user)==="admin";
+    const filter=range.filter;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
@@ -224,24 +232,27 @@ export const getBuyerDashboard = async (req, res) => {
       });
     }
 
-    const [leads, visits, savedProperties] = await Promise.all([
+    const [leads, visits, savedProperties, insights] = await Promise.all([
       Lead.find({
-        "buyer.buyerMongoId": buyer._id,
+        "buyer.buyerMongoId": buyer._id, ...filter,
       })
+        .select(isAdmin ? "" : "_id leadId source buyer property enquiryMessage status createdAt updatedAt")
         .sort({ createdAt: -1 })
         .lean(),
 
       Visit.find({
-        buyerId: buyer._id,
+        buyerId: buyer._id, ...filter,
       })
+        .select(isAdmin ? "" : "_id visitId propertyId buyerId partnerId leadId propertySnapshot partnerSnapshot.name partnerSnapshot.partnerCode requestedVisitAt approvedVisitAt completedAt approvalStatus status requestNotes cancellationReason rescheduleReason createdAt updatedAt")
         .sort({ requestedVisitAt: -1 })
         .lean(),
 
       SavedProperty.find({
-        buyerId: buyer._id,
+        buyerId: buyer._id, ...filter,
       })
         .sort({ createdAt: -1 })
         .lean(),
+      getInsights("buyer",id,range),
     ]);
 
     const completedVisits = visits.filter(
@@ -312,6 +323,12 @@ export const getBuyerDashboard = async (req, res) => {
         buyer: safeBuyer(buyer),
         stats: {
           searches: 0,
+          propertyViews: insights.propertyViews,
+          savedByYou: insights.savedByYou,
+          activeOffers: insights.activeOffers,
+          siteVisits: insights.siteVisits,
+          scheduledVisits: insights.scheduledVisits,
+          totalVisits: insights.totalVisits,
           enquiries: leads.length,
           leads: leads.length,
           savedProperties: savedProperties.length,
@@ -324,6 +341,7 @@ export const getBuyerDashboard = async (req, res) => {
         visits,
         savedProperties,
         recentInteractions,
+        insights,
       },
     });
   } catch (error) {
