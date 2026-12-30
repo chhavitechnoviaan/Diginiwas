@@ -8,6 +8,7 @@ import {
 import {
   FiX,
   FiLogOut,
+  FiBell,
 } from "react-icons/fi";
 
 import {
@@ -233,6 +234,12 @@ export default function AdminSidebar({
           )
         )}
 
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Digital Marketing</p>
+          <NavLink to="/digital-marketing/push-notifications" onClick={()=>{if(mobile)onClose?.();}} className={({isActive})=>`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActive?"border-r-4 border-teal-600 bg-teal-50 font-semibold text-teal-700":"text-gray-600 hover:bg-gray-50"}`}>
+            <FiBell size={20}/> <span>Push Notifications</span>
+          </NavLink>
+        </div>
       </nav>
 
       {/* LOGOUT */}

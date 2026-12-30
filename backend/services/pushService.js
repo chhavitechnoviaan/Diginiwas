@@ -3,7 +3,7 @@ import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import fs from 'node:fs';
 import PushDevice from '../models/PushDevice.js';
 
-function firebaseApp() {
+export function firebaseApp() {
   if (getApps().length) return getApps()[0];
   let credentials;
   if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH) {

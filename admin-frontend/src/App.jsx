@@ -33,6 +33,7 @@ import LeadDashboard from "./pages/Admin/Leads/LeadDashboard";
 import PropertyDashboard from "./pages/Admin/Property/PropertyDashboard";
 import CreditDashboard from "./pages/Admin/Credits/CreditDashboard";
 import Notifications from "./pages/Admin/Notifications";
+import PushNotifications from "./pages/Admin/Marketing/PushNotifications";
 import AdvertisementDashboard from "./pages/Admin/Advertisements/AdvertisementDashboard";
 import SEODashboard from "./pages/Admin/SEO/SEODashboard";
 function App() {
@@ -48,6 +49,7 @@ function App() {
             {/* MAIN DASHBOARD */}
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/digital-marketing/push-notifications" element={<PushNotifications />} />
 
             {/* PROPERTY */}
             <Route path="/project-management" element={<ProjectManagement />} />
