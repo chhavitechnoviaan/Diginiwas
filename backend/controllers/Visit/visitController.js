@@ -1,3 +1,4 @@
+import { makePartnerVisitCompletion } from "../../services/partnerVisitCompletion.js";
 import { actorRole, sameId } from "../../utils/insightRules.js";
 // import mongoose from "mongoose";
 // import Visit from "../../models/Visit.js";
@@ -819,6 +820,8 @@ async function sendVisitOutcome(visit, status, suffix = "") {
   if (!titles[status]) return;
   await notifyMany(visitRecipients(visit), { title: titles[status], message: messages[status], type: `VISIT_${status.toUpperCase()}`, actionUrl: `/visits/${visit._id}`, entityType: "Visit", entityId: visit._id, eventKey: `visit:${visit._id}:${status}:${suffix || visit.updatedAt?.getTime()}` });
 }
+
+export const completePartnerVisit = makePartnerVisitCompletion({ Visit, Partner, sendVisitOutcome });
 
 export const createVisitRequest = async (req, res) => {
   try {

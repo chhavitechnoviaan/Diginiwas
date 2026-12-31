@@ -6,6 +6,7 @@ import {
   getVisitById,
   reviewVisitRequest,
   updateVisitStatus,
+  completePartnerVisit,
   getVisitsByPartner,
   reviewSubAgentVisitByTeamOwner,
   getTeamPendingVisitRequests,
@@ -26,6 +27,7 @@ router.get("/team/:ownerId/pending", getTeamPendingVisitRequests);
 router.post("/request", createVisitRequest);
 router.patch("/:id/team-review", reviewSubAgentVisitByTeamOwner);
 router.patch("/:id/review", protect, requireAdmin, reviewVisitRequest);
+router.patch("/:id/complete", protect, completePartnerVisit);
 router.patch("/:id/status", protect, requireAdmin, updateVisitStatus);
 router.get("/:id", protect, getVisitById);
 

@@ -1,0 +1,11 @@
+import express from 'express';
+import {protect} from '../middleware/authMiddleware.js';
+import {myInsights,recordView,createOffer,listOffers,changeOfferStatus} from '../controllers/insightsController.js';
+const router=express.Router();
+router.get('/sellers/me/insights',protect,myInsights('seller'));
+router.get('/buyers/me/insights',protect,myInsights('buyer'));
+router.post('/properties/:id/view-events',protect,recordView);
+router.post('/offers',protect,createOffer);
+router.get('/offers',protect,listOffers);
+router.patch('/offers/:id/status',protect,changeOfferStatus);
+export default router;

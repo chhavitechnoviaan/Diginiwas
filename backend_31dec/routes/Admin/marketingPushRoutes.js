@@ -1,0 +1,10 @@
+import {Router} from 'express';
+import {protect,requireAdmin} from '../../middleware/authMiddleware.js';
+import {getMarketingRecipients,sendMarketingPush,listMarketingPush,getMarketingPush} from '../../controllers/marketingPushController.js';
+const router=Router();
+router.use(protect,requireAdmin);
+router.get('/recipients',getMarketingRecipients);
+router.post('/send',sendMarketingPush);
+router.get('/',listMarketingPush);
+router.get('/:id',getMarketingPush);
+export default router;
